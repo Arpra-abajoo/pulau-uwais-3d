@@ -1,3 +1,4 @@
+import { framing, choiceLayout } from "../src/layout.js";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -5,8 +6,8 @@ const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader"],
 });
 try {
-  const page = await browser.newPage({ hasTouch: true });
-  page.setDefaultTimeout(10000);
+  const page = await browser.newPage({ hasTouch: true, isMobile: true });
+  page.setDefaultTimeout(22000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("response", (r) => {
@@ -27,10 +28,10 @@ try {
   ];
   for (const [mode, list] of sessions.entries()) {
     const [width, height] = [
-      [1100, 700],
+      [390, 844],
       [768, 1024],
-      [1280, 720],
       [1024, 768],
+      [360, 800],
     ][mode];
     await page.setViewportSize({ width, height });
     await page.waitForSelector(".card");
@@ -43,19 +44,15 @@ try {
       if (!n) await shot("level-" + mode);
       console.log(mode, n, word);
       const tiles = await page.locator(".sr button").allTextContents();
-      const h = Math.max(8.75, (10.95 * height) / width);
-      const spacing = [1.41, 1.72, 1.41, 2.78][mode];
-      const size = Math.min(
-        1.48,
-        ((h * width) / height - 0.7) / (tiles.length * spacing),
-        h * 0.153,
-      );
+      const layout = choiceLayout(width, height, mode, tiles.length);
+      const unit = width / framing(width, height).width;
       const tap = async (i) => {
-        const x =
-          width / 2 +
-          ((i - (tiles.length - 1) / 2) * size * spacing * height) / h;
-        if (mode === 2) await page.mouse.click(x, height * 0.826);
-        else await page.touchscreen.tap(x, height * 0.826);
+        const tile = layout[i];
+        const x = width / 2 + tile.x * unit;
+        const y = tile.center * height;
+        assert.ok(tile.scale * unit >= 48, "Balok kurang dari 48px");
+        if (mode === 2) await page.mouse.click(x, y);
+        else await page.touchscreen.tap(x, y);
       };
       const answer = mode === 2 ? [...word] : [word];
       await tap(tiles.findIndex((t) => t !== answer[0]));

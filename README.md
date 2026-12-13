@@ -15,6 +15,7 @@ pulau-uwais-3d/
 ├── public/audio/
 ├── public/models/pulau.glb
 ├── src/
+│   ├── layout.js
 │   ├── main.js
 │   ├── narasi.json
 │   ├── stage.js
@@ -59,6 +60,8 @@ Buka [game di komputer lokal](http://localhost:5186/). Jika server sudah berjala
 | SD 1 | Susun Kata | Susun apel, bola, buku, topi, rumah dari kiri |
 | SD 1 | Isi Kalimat | Pilih kata berdasarkan adegan Uwi dan benda |
 
+Pada HP tegak, kamera mendekat agar karakter dan balok terlihat lebih besar. Pilihan kata terbagi dua baris pada layar sempit. Putar perangkat untuk mengubah tata letak tanpa mengulang soal.
+
 Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 55 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak menyimpan data anak.
 
 Untuk uji otomatis, pasang Google Chrome di komputer pengembang dan jalankan `npm test` di terminal kedua. Playwright memainkan 20 soal di empat ukuran layar, mengecek jawaban salah dan benar, progres serta navigasi. Gambar tes tersimpan di `test-results/`. Dengarkan suara dan coba sentuhan pada tablet asli sebelum digunakan di kelas.
@@ -101,4 +104,3 @@ git remote add origin https://github.com/NAMA_AKUN/pulau-uwais-3d.git
 
 4. Pilih **Settings → Pages → Build and deployment → Source → GitHub Actions**. Jalankan `git push -u origin main`. Jika pengaturan Pages baru tersedia setelah push pertama, aktifkan lalu jalankan ulang workflow lewat tab Actions.
 5. Periksa tab **Actions → Pulau Uwais 3D**. Setiap push ke main mengambil berkas LFS, menjalankan npm ci dan build, mengecek header GLB dan memublikasikan dist. Gunakan tautan environment github-pages untuk menguji hasil. Blender tidak dibutuhkan pada runner. Pantau penggunaan penyimpanan LFS jika aset sering diganti.
-

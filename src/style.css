@@ -54,7 +54,7 @@ button:focus-visible {
 .round {
   position: absolute;
   top: 3%;
-  width: clamp(51px, 8vh, 68px);
+  width: clamp(54px, 9dvh, 80px);
   aspect-ratio: 1;
   border-radius: 50%;
   display: grid;
@@ -79,7 +79,7 @@ b {
 }
 h1 {
   position: absolute;
-  top: 6%;
+  top: 4%;
   margin: 0;
   width: 100%;
   font-size: min(12.6vh, 10vw);
@@ -121,7 +121,7 @@ nav {
   gap: clamp(7px, 1.25vw, 20px);
   border-radius: clamp(18px, 3.7vh, 32px);
   padding: 1.6vh min(1.55vw, 23px);
-  width: min(40vw, 345px, 43vh);
+  width: min(44vw, 420px, 52dvh);
   border: 4px solid white;
   background: #fffbeb;
   box-shadow:
@@ -130,11 +130,11 @@ nav {
 }
 .card strong {
   display: block;
-  font-size: min(4.1vh, 3.5vw);
+  font-size: min(4.5dvh, 3.65vw);
   white-space: nowrap;
 }
 .card span {
-  font-size: min(2.25vh, 2.25vw);
+  font-size: min(2.65dvh, 2.25vw);
   color: #466584;
 }
 .card i,
@@ -145,7 +145,7 @@ nav {
   color: white;
   background: var(--accent);
   border-radius: 28%;
-  height: min(8vh, 6.9vw);
+  height: min(8.8dvh, 7.6vw);
   aspect-ratio: 1;
   font-size: min(4.3vh, 4vw);
   box-shadow: inset 0 -5px #0001;
@@ -194,7 +194,7 @@ h2,
   background: #ffc23c;
   box-shadow: none;
   border-radius: 50%;
-  width: clamp(46px, 6.5vh, 62px);
+  width: clamp(50px, 7.2dvh, 74px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -205,44 +205,6 @@ h2,
   width: 1px;
   height: 1px;
 }
-@media (max-aspect-ratio: 1/1) {
-  h1 {
-    top: 16%;
-    font-size: 11vw;
-  }
-  nav {
-    bottom: 10%;
-  }
-  .card {
-    width: 46vw;
-    padding: 1.7vw 1vw;
-  }
-  .card strong {
-    font-size: 4.2vw;
-  }
-  .card span {
-    font-size: 2.8vw;
-  }
-  .card b {
-    height: 9vw;
-  }
-  .prompt {
-    top: 14%;
-  }
-}
-@media (max-height: 520px) {
-  .prompt {
-    top: 12%;
-    padding-block: 0;
-  }
-  .round {
-    top: 2%;
-  }
-  .stars {
-    top: 1%;
-  }
-}
-
 .medals {
   position: absolute;
   top: 57%;
@@ -251,4 +213,142 @@ h2,
   color: #ffb600;
   -webkit-text-stroke: 2px white;
   filter: drop-shadow(0 4px #c57e1a);
+}
+@media (max-aspect-ratio: 11/10) {
+  h1 {
+    top: 6%;
+    font-size: min(11dvh, 10.6vw);
+  }
+  nav {
+    bottom: 4.6%;
+    gap: 2vw;
+  }
+  .card {
+    width: 46.5vw;
+    padding: 1.7dvh 1.4vw;
+    gap: 1.4vw;
+  }
+  .card strong {
+    font-size: 4.35vw;
+  }
+  .card span {
+    font-size: 2.75vw;
+  }
+  .card b {
+    height: 9vw;
+    font-size: 5.2vw;
+  }
+  .card i {
+    height: 5.8vw;
+    font-size: 5vw;
+  }
+  .prompt {
+    top: 11.6%;
+    font-size: min(3.9dvh, 5.6vw);
+  }
+  .stars {
+    font-size: min(4.2dvh, 6.2vw);
+  }
+  .round {
+    width: min(8.5dvh, 12vw);
+  }
+  h2 {
+    font-size: 6.2vw;
+    top: 3%;
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  h1 {
+    top: 12%;
+    font-size: 13.6vw;
+  }
+  h2 {
+    top: 11.8%;
+    font-size: 8.4vw;
+  }
+  nav {
+    flex-direction: column;
+    align-items: center;
+    gap: 2dvh;
+    bottom: 4%;
+  }
+  .card {
+    width: min(85vw, 420px);
+    height: 10dvh;
+    min-height: 54px;
+    padding: 1dvh 4vw;
+    gap: 4vw;
+    border-radius: 3.5dvh;
+  }
+  .card strong {
+    font-size: min(3.75dvh, 7vw);
+  }
+  .card span {
+    font-size: min(2.35dvh, 4.5vw);
+  }
+  .card b {
+    height: 6.8dvh;
+    font-size: 3.9dvh;
+  }
+  .card i {
+    height: 4.7dvh;
+    font-size: 4dvh;
+  }
+  .stars {
+    top: 3.6%;
+    font-size: 6.45vw;
+  }
+  .prompt {
+    top: 13%;
+    font-size: min(6vw, 3.8dvh);
+  }
+  .prompt button {
+    width: min(8.5dvh, 17vw);
+    flex-shrink: 0;
+  }
+  .round {
+    top: 2%;
+    width: min(17vw, 9dvh);
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .prompt {
+    top: 6%;
+    padding-block: 0;
+    font-size: 4.9dvh;
+  }
+  .prompt button {
+    width: clamp(44px, 10dvh, 54px);
+  }
+  .round {
+    top: 3%;
+  }
+  .stars {
+    top: 3%;
+    left: 14%;
+    transform: none;
+    font-size: min(2.55vw, 5dvh);
+    letter-spacing: 0;
+  }
+  .card {
+    width: min(42vw, 72dvh);
+    padding: 1.2dvh 2vw;
+  }
+  .card strong {
+    font-size: 5.4dvh;
+  }
+  .card span {
+    font-size: 3.7dvh;
+  }
+  .card b {
+    height: 10dvh;
+    font-size: 6dvh;
+  }
+  .card i {
+    height: 7.5dvh;
+    font-size: 6dvh;
+  }
+  nav {
+    bottom: 4%;
+  }
 }

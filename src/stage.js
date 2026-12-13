@@ -1,3 +1,4 @@
+import { framing, choiceLayout } from "./layout.js";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
@@ -45,7 +46,9 @@ export async function setup(pick) {
     parent.add(o);
     return o;
   }
-  add("pulau", 0, 0, 0, 1, scene);
+  const island = new T.Group();
+  scene.add(island);
+  add("pulau", 0, 0, 0, 1, island);
   const circle = new T.CircleGeometry(1, 96);
   for (const [w, h, c, opacity] of [
     [5.88, 3.98, 0xfaffff, 0.64],
@@ -59,7 +62,7 @@ export async function setup(pick) {
     foam.scale.set(w, h, 1);
     foam.rotation.x = -Math.PI / 2;
     foam.position.y = 0.08 - w * 0.01;
-    scene.add(foam);
+    island.add(foam);
   }
   const slotGeometry = new T.BoxGeometry(1, 1, 0.24);
   const frame = new T.MeshStandardMaterial({ color: 0x2981ae });
@@ -71,14 +74,19 @@ export async function setup(pick) {
     items = [],
     pitch = 0.31,
     height,
-    width,
+    tall,
     turn = 0,
     target = 0;
   let redraw = () => {},
     reward = 0;
   function resize() {
-    width = Math.max(10.95, (8.75 * innerWidth) / innerHeight);
-    height = (width * innerHeight) / innerWidth;
+    const view = framing(innerWidth, innerHeight);
+    const { width } = view;
+    height = view.height;
+    tall = view.tall;
+    island.scale.x = T.MathUtils.clamp(width / 11.8, 1, 1.25);
+    pitch = 0.255 + 0.055 * tall;
+    target = turn = 0;
     Object.assign(camera, {
       left: -width / 2,
       right: width / 2,
@@ -98,14 +106,14 @@ export async function setup(pick) {
     items = [];
     mascot = star = null;
     if (!state) {
-      mascot = add("uwi", 0, 0.88, -0.32, 1.01);
+      mascot = add("uwi", 0, 0.88, -0.32, 1.01 + 0.15 * tall);
       ["A", "B", "C"].forEach((l, i) => {
         const tile = add(
           "tile_" + l,
-          (i - 1) * 1.06,
+          (i - 1) * (1.06 + 0.19 * tall),
           0.889 - Math.abs(i - 1) * 0.075,
           1.93,
-          0.99,
+          0.99 + 0.18 * tall,
         );
         tile.rotation.y = (1 - i) * 0.17;
         tile.rotation.z = (1 - i) * 0.085;
@@ -118,8 +126,8 @@ export async function setup(pick) {
     }
     const { mode, word, pool, board } = state;
     if (!state.won && mode === 0) {
-      mascot = add("uwi", -1.68, 0.89, -0.58, 0.86);
-      const o = add("tile_" + word, 0.75, 1.72, -0.58, 1.65);
+      mascot = add("uwi", -1.35, 0.89, -0.58, 0.89 + 0.14 * tall);
+      const o = add("tile_" + word, 1.04, 1.72, -0.58, 1.65 + 0.31 * tall);
       items.push(o);
     } else if (!state.won) {
       const obj = add(
@@ -127,10 +135,11 @@ export async function setup(pick) {
         mode === 3 ? 0.98 : 0,
         1.42,
         -0.83,
-        word === "topi" ? 1.55 : 1.19,
+        (word === "topi" ? 1.55 : 1.19) * (1 + 0.14 * tall),
       );
       items.push(obj);
-      if (mode === 3) mascot = add("uwi", -1.21, 0.88, -0.87, 0.86);
+      if (mode === 3)
+        mascot = add("uwi", -1.31, 0.88, -0.87, 0.89 + 0.1 * tall);
     }
     let x = 0;
     const sizes = board.map((l) =>
@@ -162,25 +171,15 @@ export async function setup(pick) {
       }
       x += w + 0.1;
     });
-    const spacing = mode === 3 ? 2.78 : mode === 1 ? 1.72 : 1.41;
-    const s = Math.min(
-      1.48,
-      (width - 0.7) / (pool.length * spacing),
-      height * 0.153,
-    );
+    const layout = choiceLayout(innerWidth, innerHeight, mode, pool.length);
     pool.forEach((l, i) => {
       if (!l) return;
+      const { x, center, scale } = layout[i];
       const y =
         1.52 +
-        ((0.5 - 0.826) * height + 4 * Math.sin(pitch)) / Math.cos(pitch) -
-        0.51 * s;
-      const tile = add(
-        "tile_" + l,
-        (i - (pool.length - 1) / 2) * spacing * s,
-        y,
-        4,
-        s,
-      );
+        ((0.5 - center) * height + 4 * Math.sin(pitch)) / Math.cos(pitch) -
+        0.51 * scale;
+      const tile = add("tile_" + l, x, y, 4, scale);
       tile.rotation.x = -pitch;
       tile.userData = { i, y };
       choices.push(tile);
@@ -200,7 +199,8 @@ export async function setup(pick) {
     return o;
   }
   canvas.onpointermove = (e) => {
-    target = (e.clientX / innerWidth - 0.5) * 0.085;
+    target =
+      e.pointerType === "touch" ? 0 : (e.clientX / innerWidth - 0.5) * 0.06;
     canvas.style.cursor = hit(e) ? "pointer" : "default";
   };
   canvas.onpointerleave = () => (target = 0);
