@@ -1,0 +1,254 @@
+@import "@fontsource/baloo-2/latin-800.css";
+@import "@fontsource/nunito/latin-800.css";
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+body {
+  height: 100dvh;
+  margin: 0;
+  color: #183860;
+  font:
+    800 1rem Nunito,
+    sans-serif;
+  background: linear-gradient(#59cbff, #c8f6ff 48%);
+  overflow: hidden;
+}
+#world,
+main,
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+main {
+  pointer-events: none;
+  text-align: center;
+}
+canvas,
+button {
+  touch-action: manipulation;
+}
+button {
+  cursor: pointer;
+  pointer-events: auto;
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: #fffdf1;
+  box-shadow:
+    0 5px #d9e6ce,
+    0 9px 0 #11699035;
+  transition: transform 0.15s;
+}
+button:hover {
+  transform: translateY(-3px);
+}
+button:active {
+  transform: translateY(3px);
+}
+button:focus-visible {
+  outline: 5px solid #633fe0;
+}
+.round {
+  position: absolute;
+  top: 3%;
+  width: clamp(51px, 8vh, 68px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+#sound {
+  right: 3%;
+}
+#back {
+  left: 3%;
+}
+svg.icon {
+  width: 61%;
+  fill: #20749e;
+}
+h1,
+h2,
+strong,
+b {
+  font-family: "Baloo 2", sans-serif;
+  line-height: 1;
+}
+h1 {
+  position: absolute;
+  top: 6%;
+  margin: 0;
+  width: 100%;
+  font-size: min(12.6vh, 10vw);
+  color: #ffbf28;
+  letter-spacing: -0.035em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.12em white;
+  filter: drop-shadow(0 0.065em #226493) drop-shadow(0 0.04em #13628840);
+  transform: rotate(-3deg);
+}
+h1 span {
+  color: #ff6657;
+}
+h1 small {
+  display: inline-block;
+  vertical-align: middle;
+  font-size: 0.49em;
+  letter-spacing: 0;
+  background: #00af99;
+  color: white;
+  border: 0.085em solid white;
+  border-radius: 28%;
+  padding: 0.09em 0.15em 0;
+  transform: rotate(11deg);
+  -webkit-text-stroke: 0;
+}
+nav {
+  position: absolute;
+  bottom: 5.4%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: min(3vw, 30px);
+}
+.card {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: clamp(7px, 1.25vw, 20px);
+  border-radius: clamp(18px, 3.7vh, 32px);
+  padding: 1.6vh min(1.55vw, 23px);
+  width: min(40vw, 345px, 43vh);
+  border: 4px solid white;
+  background: #fffbeb;
+  box-shadow:
+    0 6px #e2cf9e,
+    0 11px 0 #006f993d;
+}
+.card strong {
+  display: block;
+  font-size: min(4.1vh, 3.5vw);
+  white-space: nowrap;
+}
+.card span {
+  font-size: min(2.25vh, 2.25vw);
+  color: #466584;
+}
+.card i,
+.card b {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  color: white;
+  background: var(--accent);
+  border-radius: 28%;
+  height: min(8vh, 6.9vw);
+  aspect-ratio: 1;
+  font-size: min(4.3vh, 4vw);
+  box-shadow: inset 0 -5px #0001;
+}
+.card i {
+  margin-left: auto;
+  border-radius: 50%;
+  height: min(5.1vh, 4.3vw);
+  font-size: min(4vh, 4vw);
+}
+h2,
+.prompt,
+.stars {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  border-radius: 30px;
+  background: #fffdf1;
+  padding: 0.28em 0.72em;
+  box-shadow: 0 5px #22758533;
+  font-size: min(6vh, 6vw);
+  white-space: nowrap;
+}
+.stars {
+  top: 2.5%;
+  font-size: min(4.2vh, 5vw);
+  color: #cedddf;
+  letter-spacing: 0.13em;
+  line-height: 1.1;
+}
+.stars em {
+  color: #ffbf1e;
+  font-style: normal;
+}
+.prompt {
+  top: 11.5%;
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  padding: 0.22em 0.29em 0.22em 0.78em;
+  font-size: min(4vh, 4.6vw);
+}
+.prompt button {
+  background: #ffc23c;
+  box-shadow: none;
+  border-radius: 50%;
+  width: clamp(46px, 6.5vh, 62px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+@media (max-aspect-ratio: 1/1) {
+  h1 {
+    top: 16%;
+    font-size: 11vw;
+  }
+  nav {
+    bottom: 10%;
+  }
+  .card {
+    width: 46vw;
+    padding: 1.7vw 1vw;
+  }
+  .card strong {
+    font-size: 4.2vw;
+  }
+  .card span {
+    font-size: 2.8vw;
+  }
+  .card b {
+    height: 9vw;
+  }
+  .prompt {
+    top: 14%;
+  }
+}
+@media (max-height: 520px) {
+  .prompt {
+    top: 12%;
+    padding-block: 0;
+  }
+  .round {
+    top: 2%;
+  }
+  .stars {
+    top: 1%;
+  }
+}
+
+.medals {
+  position: absolute;
+  top: 57%;
+  width: 100%;
+  font-size: min(7vh, 8vw);
+  color: #ffb600;
+  -webkit-text-stroke: 2px white;
+  filter: drop-shadow(0 4px #c57e1a);
+}

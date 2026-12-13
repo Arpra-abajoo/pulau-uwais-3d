@@ -1,0 +1,104 @@
+# Pulau Uwais 3D
+
+Game literasi bahasa Indonesia untuk TK B dan SD kelas 1. Anak memilih jenjang dan level, mengetuk balok untuk mengisi slot kuning, lalu mengumpulkan lima bintang. Tidak ada batas waktu atau pengurangan nilai. Keluar dari level akan mengulang sesi.
+
+[Mainkan Pulau Uwais 3D](https://arpra-abajoo.github.io/pulau-uwais-3d/) di HP, tablet, atau komputer.
+
+## Struktur proyek
+
+```text
+pulau-uwais-3d/
+├── .github/workflows/deploy.yml
+├── .gitattributes
+├── .gitignore
+├── blender/generate_assets.py
+├── public/audio/
+├── public/models/pulau.glb
+├── src/
+│   ├── main.js
+│   ├── narasi.json
+│   ├── stage.js
+│   └── style.css
+├── tests/play.mjs
+├── index.html
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+## Menyiapkan aset
+
+1. Buka terminal di folder proyek ini. Gunakan Node.js 24 LTS dan npm. Untuk mengambil sumber dari GitHub, pasang Git LFS sebelum melakukan clone. Jika sudah terlanjur clone, jalankan `git lfs install` dan `git lfs pull`.
+2. Aset hasil ekspor sudah disertakan. Jika ingin membuat ulang, pasang Blender 4.5 LTS dan pastikan perintah `blender` tersedia. Jalankan di proses baru karena skrip memulai ulang scene kosong.
+
+```sh
+blender --background --python blender/generate_assets.py
+```
+
+Contoh PowerShell jika memakai Blender portabel dari sesi pembuatan proyek dan folder sementara masih tersedia.
+
+```powershell
+& "$env:TEMP/blender-4.5.3-windows-x64/blender.exe" --background --python-exit-code 1 --python blender/generate_assets.py
+```
+
+3. Pastikan `public/models/pulau.glb` dihasilkan dan log menampilkan DracoEncoder. Berkas glTF 2.0 ini berisi model yang masing-masing punya origin di dasar dan skala satu meter per unit. Semua model disimpan di pusat koordinat agar dapat dikloning berdasarkan nama. Saat mengimpor koleksi langsung ke Blender, sembunyikan model lain untuk melihat satu objek. Three.js mengatur tata letak, kamera ortografis, cahaya dan bayangan saat game berjalan.
+
+## Menjalankan dan menguji
+
+```sh
+npm ci
+npm run dev -- --port 5186 --strictPort
+```
+
+Buka [game di komputer lokal](http://localhost:5186/). Jika server sudah berjalan, cukup buka tautan. Pada jaringan lokal tepercaya, jalankan `npm run dev -- --host` dan buka alamat Network yang ditampilkan Vite dari tablet. Gunakan browser dengan WebGL 2 aktif.
+
+| Jenjang | Level | Latihan |
+| --- | --- | --- |
+| TK B | Kenal Huruf | Cocokkan A, I, U, E, O dengan suara dan model |
+| TK B | Suku Kata | Lengkapi bo-la, bu-ku, to-pi, ba-ta, me-ja |
+| SD 1 | Susun Kata | Susun apel, bola, buku, topi, rumah dari kiri |
+| SD 1 | Isi Kalimat | Pilih kata berdasarkan adegan Uwi dan benda |
+
+Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 55 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak menyimpan data anak.
+
+Untuk uji otomatis, pasang Google Chrome di komputer pengembang dan jalankan `npm test` di terminal kedua. Playwright memainkan 20 soal di empat ukuran layar, mengecek jawaban salah dan benar, progres serta navigasi. Gambar tes tersimpan di `test-results/`. Dengarkan suara dan coba sentuhan pada tablet asli sebelum digunakan di kelas.
+
+Untuk menguji versi produksi, jalankan perintah berikut.
+
+```sh
+npm run build
+npm run preview -- --port 5193 --strictPort
+```
+
+Di PowerShell lain, jalankan `$env:GAME_URL='http://localhost:5193'` lalu `npm test`. Vite membuat URL relatif agar berfungsi di subfolder Pages. Sajikan folder dist melalui HTTP.
+
+## Arsitektur dan pengembangan
+
+- `src/main.js` menyimpan urutan materi, mengacak pilihan dan mengelola sesi. Setiap jawaban benar mengisi slot kosong pertama. Huruf yang sama pada BUKU tetap memiliki indeks masing-masing.
+- `src/stage.js` memuat koleksi GLB dengan DRACOLoader, mendeteksi ketukan melalui raycasting dan membatasi pergerakan kamera. Rasio piksel dibatasi untuk mengurangi beban GPU.
+- `index.html` dan `src/style.css` menyediakan latar, navigasi, tombol suara dan indikator bintang. Font disertakan melalui paket npm.
+- Untuk materi baru, selaraskan nama benda dan daftar labels di skrip Blender dengan soal di main.js dan jawaban di tests/play.mjs. Buat ulang GLB lalu jalankan pengujian.
+
+## GitHub dan Pages
+
+1. Buat repositori GitHub kosong bernama `pulau-uwais-3d`. Gunakan folder proyek ini sebagai akar repositori agar GitHub menemukan workflow. Jika berada di dalam repositori game lain, ekstrak ZIP proyek ke lokasi terpisah.
+2. Pasang Git LFS, buka terminal pada akar proyek dan ganti NAMA_AKUN berikut dengan akun GitHub. Jalankan sampai pemeriksaan LFS.
+
+```sh
+git init -b main
+git lfs install --local
+git add .
+git status --short
+git lfs ls-files
+```
+
+3. Pastikan pulau.glb muncul di daftar LFS dan node_modules serta dist tidak masuk commit. Simpan versi pertama dan sambungkan remote.
+
+```sh
+git commit -m "Tambahkan Pulau Uwais 3D"
+git remote add origin https://github.com/NAMA_AKUN/pulau-uwais-3d.git
+```
+
+4. Pilih **Settings → Pages → Build and deployment → Source → GitHub Actions**. Jalankan `git push -u origin main`. Jika pengaturan Pages baru tersedia setelah push pertama, aktifkan lalu jalankan ulang workflow lewat tab Actions.
+5. Periksa tab **Actions → Pulau Uwais 3D**. Setiap push ke main mengambil berkas LFS, menjalankan npm ci dan build, mengecek header GLB dan memublikasikan dist. Gunakan tautan environment github-pages untuk menguji hasil. Blender tidak dibutuhkan pada runner. Pantau penggunaan penyimpanan LFS jika aset sering diganti.
+

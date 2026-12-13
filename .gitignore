@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.blend[0-9]*
+*.blend1
+*.blend2
+*.log
+__pycache__/
+.DS_Store
+.env*
+test-results/

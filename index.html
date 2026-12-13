@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Pulau Uwais 3D</title>
+  </head>
+  <body>
+    <svg
+      id="world"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="sea" x2="0" y2="1">
+          <stop stop-color="#6ce8df" />
+          <stop offset=".5" stop-color="#22cddc" />
+          <stop offset="1" stop-color="#009ed3" />
+        </linearGradient>
+        <g id="cloud" fill="white">
+          <path
+            d="M0 70Q0 36 43 40C51 -14 132 -12 147 35Q187 19 199 52Q236 49 240 70Q120 82 0 70"
+          />
+        </g>
+        <g id="hill">
+          <path
+            fill="#62c9c5"
+            d="M0 0Q19 -78 76 -61Q133 -190 202 -71Q249 -75 289 0"
+          />
+          <path
+            fill="#55c9aa"
+            d="M-35 0Q22 -58 70 -30Q126 -94 194 -25Q213 -41 246 -20L268 0"
+          />
+          <ellipse rx="165" ry="7" cx="114" fill="#fff3b4" />
+        </g>
+        <g id="boat">
+          <path fill="#ad6245" d="M-35 0H35L22 13H-21Z" />
+          <path d="M0 0V-67" stroke="#825040" stroke-width="4" />
+          <path d="M-4 -64L-33 -6H-4" fill="white" />
+          <path d="M5 -53V-6H32" fill="#ff7952" />
+          <ellipse cy="16" rx="46" ry="3" fill="white" opacity=".7" />
+        </g>
+        <path
+          id="bird"
+          d="M0 0q12 -2 19 9q6 -14 21 -15"
+          fill="none"
+          stroke="white"
+          stroke-width="5"
+          stroke-linecap="round"
+        />
+      </defs>
+      <g opacity=".87">
+        <use href="#cloud" transform="translate(-64 145) scale(1.65)" />
+        <use href="#cloud" transform="translate(1130 236) scale(1.61)" />
+        <use href="#cloud" transform="translate(896 63) scale(.65)" />
+        <use href="#cloud" transform="translate(206 343) scale(.77)" />
+        <use href="#cloud" transform="translate(35 48) scale(.59)" />
+      </g>
+      <use href="#bird" x="1010" y="244" />
+      <use href="#bird" x="1068" y="215" />
+      <use href="#bird" x="330" y="280" />
+      <path d="M0 430H1440V900H0Z" fill="url(#sea)" />
+      <use href="#hill" transform="translate(-50 439) scale(1.14)" />
+      <use href="#hill" transform="translate(1460 437) scale(-.92 .92)" />
+      <g id="waves" fill="white"></g>
+      <use href="#boat" x="1360" y="544" />
+      <use href="#boat" transform="translate(72 598) scale(-.7 .7)" />
+    </svg>
+    <canvas></canvas>
+    <main><h2>Menyiapkan pulau…</h2></main>
+    <button id="sound" class="round" aria-label="Matikan suara"></button>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
