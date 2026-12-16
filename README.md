@@ -1,11 +1,19 @@
-# Pulau Uwais 3D Adventure v2.0
+# Pulau Uwais 3D Adventure v2.1
 
 Game literasi untuk TK B dan SD kelas 1. Pilih **Petualangan** untuk mengikuti cerita atau **Mini Game** untuk bermain empat latihan lama. Tidak ada batas waktu maupun pengurangan nilai.
+
+## Pulau Pelangi
+
+1. Ketuk **Pulau Pelangi** di beranda untuk naik perahu. Geser joystick dengan satu jari, ketuk tanah, atau gunakan tombol panah maupun WASD. Ketuk penanda tempat untuk berjalan ke sana. Tombol **Peta** menampilkan semua tujuan. Joystick juga tersedia di **Petualangan → Peta → Jelajah** pada bagian desa yang sudah terbuka.
+2. Di **Memancing**, dengarkan bunyi vokal dan ketuk huruf atau ikan yang sesuai. Di **Balapan**, pilih jalur dengan suku kata yang melengkapi nama benda. Ada lima soal per permainan. Setiap jawaban benar memberi dua koin dan satu bintang. Hadiah masuk langsung, termasuk bila permainan dihentikan sebelum soal kelima.
+3. Setelah tiga bintang dari kedua permainan baru terkumpul, kunjungi **Sarang** untuk memilih satu teman tetap. Kiki, Lulu atau Bimo bisa diberi makan, diajak bermain bola, dan menemani Uwi di pulau serta desa.
+4. Beli dekorasi seharga 4–10 koin di **Toko**. Di **Rumah**, ketuk barang lalu pilih kiri, tengah atau kanan. Memindahkan dua barang yang sudah terpasang akan menukar tempatnya. Gunakan ikon kotak untuk menyimpan kembali dekorasi. Barang yang dibeli tetap menjadi milik pemain.
+5. Saldo awal berasal dari empat koin per misi piknik yang tercatat di simpanan lama. Setiap misi berikutnya memberi empat koin. Koin hanya untuk bermain, tanpa pembayaran. Koleksi, saldo, bintang dan teman disimpan lokal pada browser yang sama, bersama untuk kedua jenjang. Gunakan satu tab untuk menghindari penimpaan simpanan.
 
 ## Piknik di Seberang Sungai
 
 1. Pilih jenjang, buka peta Desa Uwais dan ketuk lokasi berbintang. Uwi berjalan ke sana. Ketuk jalan untuk bergerak di area terbuka atau ketuk penduduk untuk mengajaknya bicara. Tombol panah melingkar mengulang suara.
-2. Bantu Mimi memetik apel, bangun jembatan bersama Toto, lalu pilih jalan bunga atau kupu-kupu. Temui Pipi untuk mendapatkan topi bertema jalurmu. Mainkan bola di lapangan dan siapkan piknik. Setiap misi memberikan satu bintang dan empat koin skor. Koin belum memiliki fungsi belanja.
+2. Bantu Mimi memetik apel, bangun jembatan bersama Toto, lalu pilih jalan bunga atau kupu-kupu. Temui Pipi untuk mendapatkan topi bertema jalurmu. Mainkan bola di lapangan dan siapkan piknik. Setiap misi memberikan satu bintang dan empat koin skor. Koin berlaku di Toko Pelangi.
 3. Dengarkan cerita di Buku Ajaib setelah kelima misi selesai. Ketuk ikon rumah di beranda untuk mencoba topi yang sudah terkumpul. Main ulang untuk menemukan jalur satunya. Pilihan TK B berfokus pada huruf awal dan suku kata, sedangkan SD mencakup penyusunan kata dan instruksi dua langkah.
 
 Progres petualangan per jenjang, jalur dan koleksi tersimpan di localStorage browser ini setelah misi atau pilihan jalur. Menutup halaman di tengah soal mengulang soal itu. Menghapus data situs menghapus simpanan. Tombol Ulang memulai ulang episode jenjang tersebut dan tetap menyimpan koleksi topi. Mini Game selalu memulai sesi baru. Tidak diperlukan akun.
@@ -24,6 +32,12 @@ pulau-uwais-3d/
 ├── public/models/pulau.glb
 ├── docs/petualangan-uwi.md
 ├── src/
+│   ├── archipelago.js
+│   ├── koleksi.js
+│   ├── pelangi.css
+│   ├── pelangi.js
+│   ├── pelangi.json
+│   ├── stick.js
 │   ├── adventure.css
 │   ├── adventure.js
 │   ├── cerita.json
@@ -36,6 +50,7 @@ pulau-uwais-3d/
 │   └── style.css
 ├── tests/adventure.mjs
 ├── tests/play.mjs
+├── tests/pelangi.mjs
 ├── index.html
 ├── package.json
 ├── package-lock.json
@@ -77,9 +92,9 @@ Buka [game di komputer lokal](http://localhost:5186/). Jika server sudah berjala
 
 Pada HP tegak, kamera mendekat agar karakter dan balok terlihat lebih besar. Pilihan kata terbagi dua baris pada layar sempit. Putar perangkat untuk mengubah tata letak tanpa mengulang soal.
 
-Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 90 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json dan src/cerita.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak meminta identitas anak.
+Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 111 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json, src/cerita.json dan src/pelangi.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak meminta identitas anak.
 
-Untuk uji otomatis, pasang Google Chrome di komputer pengembang dan jalankan `npm test` di terminal kedua. Playwright memainkan 20 soal di empat ukuran layar, mengecek jawaban salah dan benar, progres serta navigasi. Jalankan `npm run test:adventure` untuk mencoba kedua jenjang, pilihan jalur, peta, bantuan, perubahan orientasi, simpanan lokal dan koleksi. Gambar tes tersimpan di `test-results/`. Dengarkan suara dan coba sentuhan pada tablet asli sebelum digunakan di kelas.
+Untuk uji otomatis, pasang Google Chrome di komputer pengembang dan jalankan `npm test` di terminal kedua. Playwright memainkan 20 soal di empat ukuran layar, mengecek jawaban salah dan benar, progres serta navigasi. Jalankan `npm run test:adventure` untuk mencoba kedua jenjang, pilihan jalur, peta, bantuan, perubahan orientasi, simpanan lokal dan koleksi. Jalankan `npm run test:pelangi` untuk simulasi sentuh dan rotasi di Pulau Pelangi, penetasan, pembelian, perubahan tata letak, pemuatan ulang serta perolehan koin desa. Gambar tes tersimpan di `test-results/`. Dengarkan suara dan coba sentuhan pada tablet asli sebelum digunakan di kelas.
 
 Untuk menguji versi produksi, jalankan perintah berikut.
 
@@ -91,6 +106,9 @@ npm run preview -- --port 5193 --strictPort
 Di PowerShell lain, jalankan `$env:GAME_URL='http://localhost:5193'` lalu `npm test`. Vite membuat URL relatif agar berfungsi di subfolder Pages. Sajikan folder dist melalui HTTP.
 
 ## Arsitektur dan pengembangan
+
+- `src/archipelago.js` memuat adegan Pulau Pelangi, perjalanan laut, rumah, ikan dan mobil. Renderer serta model GLB dipakai bersama dengan mode lama.
+- `src/pelangi.js` mengatur navigasi, mini game dan hadiah. `src/stick.js` mengelola kontrol sentuh dan keyboard. `src/koleksi.js` mengatur dompet, transaksi dan penempatan dekorasi.
 
 - `src/episode.js` memuat data misi dan simpanan lokal berversi. Setiap tantangan memuat petunjuk, urutan jawaban yang dipisahkan spasi, lalu pilihan ketukan.
 - `src/village.js` membangun dunia Three.js, kamera yang mengikuti Uwi, animasi anggota tubuh serta interaksi objek. Pepohonan dan dekorasi dikelompokkan per bagian desa untuk mengurangi pekerjaan GPU.

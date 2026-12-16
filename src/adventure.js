@@ -1,18 +1,32 @@
-import { stops, paths, load, save } from "./episode.js";
+import { storeCollection } from "./koleksi.js";
+import { joystick } from "./stick.js";
+import { stops, paths, save } from "./episode.js";
 import lines from "./cerita.json";
 import "./adventure.css";
 
 const button = (id, text, css = "") =>
   `<button data-act="${id}" class="${css}">${text}</button>`;
 
-export function adventure({ main, stage, home, say, unlock, chime, replay }) {
-  const data = load();
+export function adventure({
+  main,
+  stage,
+  home,
+  say,
+  unlock,
+  chime,
+  replay,
+  data,
+  wallet,
+  decorate,
+}) {
+  let unbind;
   let world, grade, progress, phase, voice, task, routeBack, position;
   let persistent = true;
   function persist() {
     persistent = save(data);
   }
   function exit() {
+    unbind?.();
     world.jump(-5);
     stage.leave();
     main.onclick = null;
@@ -21,6 +35,8 @@ export function adventure({ main, stage, home, say, unlock, chime, replay }) {
     home();
   }
   function screen(name, key, body, overlay = false) {
+    unbind?.();
+    unbind = null;
     phase = name;
     voice = key;
     const stars = progress.step;
@@ -79,6 +95,7 @@ export function adventure({ main, stage, home, say, unlock, chime, replay }) {
       unlock();
       act(b.dataset.act);
     };
+    world.companion(wallet.pet);
     world.sync(progress, data.wear);
     position = progress.step ? progress.step - 1 : -1;
     world.jump(closet ? -5 : position < 0 ? -3.9 : stops[position].x - 1.21);
@@ -95,7 +112,7 @@ export function adventure({ main, stage, home, say, unlock, chime, replay }) {
     screen(
       "closet",
       "lemari",
-      `<b>Rumah Uwi</b><p>${data.hats.length ? "Pilih topi untuk perjalananmu" : "Selesaikan misi Bukit Angin untuk mendapat topi."}</p><div class="row">${button("bare", "Tanpa topi")}${data.hats.map((h) => button("wear-" + h, paths[h] + " " + (h === "bunga" ? "Bunga" : "Kupu-kupu"), h === data.wear ? "go" : "")).join("")}</div>`,
+      `<b>Rumah Uwi</b>${button("decorate", "🪴 Hias rumah", "go")}<p>${data.hats.length ? "Pilih topi untuk perjalananmu" : "Selesaikan misi Bukit Angin untuk mendapat topi."}</p><div class="row">${button("bare", "Tanpa topi")}${data.hats.map((h) => button("wear-" + h, paths[h] + " " + (h === "bunga" ? "Bunga" : "Kupu-kupu"), h === data.wear ? "go" : "")).join("")}</div>`,
     );
   }
   function map() {
@@ -103,6 +120,7 @@ export function adventure({ main, stage, home, say, unlock, chime, replay }) {
     const before = phase;
     routeBack = () => {
       routeBack = null;
+      if (before === "free") return act("explore");
       if (before === "quiz") return quiz();
       if (before === "visit") return revisit();
       if (before === "book") return book();
@@ -137,7 +155,7 @@ export function adventure({ main, stage, home, say, unlock, chime, replay }) {
  <path d="M19 81Q53 88 68 68L30 47Q38 26 72 30Q64 8 34 13" fill="none" stroke="#fff4cc" stroke-width="4" stroke-linecap="round"/>
  <path d="M19 81Q53 88 68 68L30 47Q38 26 72 30Q64 8 34 13" fill="none" stroke="#b67534" stroke-width=".9" stroke-dasharray="2 2"/>
  </svg>${pins}</div>
- ${button("to-" + Math.min(4, n), n === 5 ? "Piknik lagi" : "Ke " + stops[n].place + " ➜", "go")}</div>`,
+ <div class="choicesMap">${button("explore", "🕹️ Jelajah")}${button("to-" + Math.min(4, n), n === 5 ? "Piknik lagi" : "Ke " + stops[n].place + " ➜", "go")}</div></div>`,
       true,
     );
   }
@@ -247,6 +265,8 @@ export function adventure({ main, stage, home, say, unlock, chime, replay }) {
     }
     task = null;
     progress.step++;
+    wallet.coins += 4;
+    storeCollection(wallet);
     if (n === 3) world.roll();
     if (n === 2) {
       if (!data.hats.includes(progress.path)) data.hats.push(progress.path);
@@ -280,6 +300,23 @@ export function adventure({ main, stage, home, say, unlock, chime, replay }) {
     );
   }
   function act(id) {
+    if (id === "decorate") {
+      exit();
+      decorate();
+      return;
+    }
+    if (id === "explore") {
+      screen(
+        "free",
+        "jalan",
+        '<div class="joystick" aria-label="Joystick Uwi"><i></i></div>' +
+          button("next", "Misi ➜", "go"),
+        true,
+      );
+      position = -1;
+      unbind = joystick(main.querySelector(".joystick"), world.direction);
+      return;
+    }
     if (id === "exit") return exit();
     if (id === "voice") return replay(voice || "jalan");
     if (id === "map") {
@@ -334,7 +371,9 @@ export function adventure({ main, stage, home, say, unlock, chime, replay }) {
       world.roll();
       return;
     }
-    if (!["roam", "dialog", "visit", "reward", "finish"].includes(phase))
+    if (
+      !["free", "roam", "dialog", "visit", "reward", "finish"].includes(phase)
+    )
       return;
     if (npc >= 0 && npc <= progress.step) return travel(npc);
     if (item === progress.step) return travel(progress.step);

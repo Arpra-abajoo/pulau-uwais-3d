@@ -22,7 +22,7 @@ export async function setup(pick) {
   const models = (
     await loader.loadAsync(import.meta.env.BASE_URL + "models/pulau.glb")
   ).scene;
-  let world, travelTap;
+  let world, villageScene, islandScene, travelTap;
   const sun = new T.DirectionalLight(0xffedd2, 2.15);
   sun.position.set(-5, 9, 5);
   sun.castShadow = true;
@@ -246,7 +246,14 @@ export async function setup(pick) {
   });
   return {
     enter(tap) {
-      world ??= village(models);
+      villageScene ??= village(models);
+      world = villageScene;
+      travelTap = tap;
+      return world;
+    },
+    explore(build, tap) {
+      islandScene ??= build(models);
+      world = islandScene;
       travelTap = tap;
       return world;
     },

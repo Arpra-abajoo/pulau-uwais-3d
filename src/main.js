@@ -1,3 +1,6 @@
+import { pelangi } from "./pelangi.js";
+import { collection } from "./koleksi.js";
+import audioIsland from "./pelangi.json";
 import { adventure } from "./adventure.js";
 import lines from "./cerita.json";
 import { load } from "./episode.js";
@@ -48,7 +51,9 @@ function say(key) {
       .getVoices()
       .find((v) => /^id(?:[-_]|$)/i.test(v.lang));
     if (!voice) return;
-    const u = new SpeechSynthesisUtterance(narration[key] || lines[key]);
+    const u = new SpeechSynthesisUtterance(
+      narration[key] || lines[key] || audioIsland[key],
+    );
     u.lang = "id-ID";
     u.voice = voice;
     u.rate = 0.9;
@@ -128,7 +133,23 @@ function menu(title, options, goBack, done = false) {
       }),
   );
 }
-let story;
+let story, expansion;
+function shortcut(
+  title = "Pulau Pelangi",
+  subtitle = "Berlayar & bermain",
+  target = "sail",
+) {
+  const nav = main.querySelector("nav");
+  nav.classList.add("trio");
+  nav.insertAdjacentHTML(
+    "beforeend",
+    `<button class="card sailNow"><b>⛵</b><span><strong>${title}</strong>${subtitle}</span><i>›</i></button>`,
+  );
+  nav.lastElementChild.onclick = () => {
+    unlock();
+    expansion.enter(target);
+  };
+}
 function home() {
   menu("", [
     ["🧭", "Petualangan", "Desa Uwais", () => classes(true)],
@@ -138,6 +159,7 @@ function home() {
     "beforeend",
     '<button class="round hut" aria-label="Rumah Uwi">🏡</button>',
   );
+  shortcut();
   main.querySelector(".hut").onclick = () => {
     unlock();
     story.enter("tk", true);
@@ -166,6 +188,7 @@ function classes(trip) {
     }),
     home,
   );
+  if (!trip) shortcut("Pulau Pelangi", "Pancing & balap", "destinations");
   say("pilih");
 }
 function levels(g) {
@@ -306,13 +329,17 @@ function choose(i) {
 }
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape")
-    document.querySelector("#back,[data-act=exit]")?.click();
+    document
+      .querySelector("#back,[data-act=exit],.rainbow header button")
+      ?.click();
   if (/^[1-5]$/.test(e.key)) choose(+e.key - 1);
 });
 setup(choose)
   .then((s) => {
     stage = s;
-    story = adventure({
+    const progress = load();
+    const data = collection(progress);
+    const shared = {
       main,
       stage,
       home,
@@ -324,6 +351,13 @@ setup(choose)
         if (muted) sound.click();
         else say(key);
       },
+    };
+    expansion = pelangi({ ...shared, data, progress });
+    story = adventure({
+      ...shared,
+      data: progress,
+      wallet: data,
+      decorate: () => expansion.enter("room"),
     });
     home();
   })

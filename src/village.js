@@ -1,3 +1,4 @@
+import { pets } from "./koleksi.js";
 import * as T from "three";
 import { stops } from "./episode.js";
 
@@ -372,8 +373,26 @@ export function village(models) {
     wear = null,
     rolling = -10,
     changed = -10;
+  let dx = 0,
+    dz = 0,
+    lateral = 0,
+    buddy;
+  const companions = {};
+  function companion(id) {
+    if (buddy) buddy.visible = false;
+    if (!id) return;
+    companions[id] ??= animal(scene, pets[id][2]).root;
+    buddy = companions[id];
+    buddy.scale.setScalar(0.4);
+    buddy.visible = true;
+  }
+  function direction(x, z) {
+    dx = x;
+    dz = z;
+  }
   const X = () => hero.root.position.x;
   function walk(x, callback) {
+    lateral = 0;
     goal = x;
     arrival = callback;
   }
@@ -391,6 +410,7 @@ export function village(models) {
     );
   }
   function jump(x) {
+    lateral = 0;
     hero.root.position.x = goal = x;
     focus = x + 1.21;
     arrival = null;
@@ -403,8 +423,16 @@ export function village(models) {
     elapsed += delta;
     const t = elapsed,
       dt = t - changed;
+    if (dx || dz) {
+      goal = T.MathUtils.clamp(
+        X() + dx * delta * 4.25,
+        -5,
+        step === 2 && !path ? 10.7 : stops[Math.min(step, 4)].x - 1.21,
+      );
+      lateral = T.MathUtils.clamp(lateral + dz * delta * 3.2, -1, 1);
+    }
     const distance = goal - X(),
-      moving = Math.abs(distance) > 0.005;
+      moving = Math.abs(distance) > 0.005 || dz !== 0;
     const a = hero.root;
     if (moving) {
       const speed = Math.min(Math.abs(distance), delta * 4.25);
@@ -421,13 +449,23 @@ export function village(models) {
     petals.forEach(
       (wing, i) => (wing.rotation.y = (i ? 1 : -1) * Math.sin(t * 12)),
     );
-    a.position.z = fork * (path === "bunga" ? 1.6 : -1.6);
+    a.position.z = lateral + fork * (path === "bunga" ? 1.6 : -1.6);
     a.rotation.y = T.MathUtils.damp(
       a.rotation.y,
-      moving ? Math.sign(distance) * 1.42 : 0.28,
+      dx || dz
+        ? Math.atan2(dx, dz)
+        : moving
+          ? Math.sign(distance) * 1.42
+          : 0.28,
       11,
       delta,
     );
+    if (buddy)
+      buddy.position.set(
+        x - 1,
+        0.06 + (moving ? 0.16 * Math.abs(Math.sin(t * 9)) : 0),
+        a.position.z + 0.45,
+      );
     const stride = moving ? Math.sin(t * 14) : 0;
     hero.body.position.y = moving
       ? 0.075 * Math.abs(stride)
@@ -521,5 +559,7 @@ export function village(models) {
       x: focus + (event.clientX / innerWidth - 0.5) * camera.right * 2,
     };
   }
-  return { frame, walk, jump, roll, sync, tap };
+  return { frame, walk, jump, roll, sync, tap, companion, direction };
 }
+
+export { group, shape, orb, cube, animal, batch };
