@@ -1,3 +1,5 @@
+import { ports } from "./mercusuar.js";
+import { challenge } from "./lentera.js";
 import { archipelago, sites } from "./archipelago.js";
 import { goods, pets, buy, place, storeCollection } from "./koleksi.js";
 import { joystick } from "./stick.js";
@@ -39,7 +41,18 @@ export function pelangi({
     notice,
     delay,
     delayedVoice,
+    pick,
+    albumBack,
+    focus,
     persisted = true;
+  function speak(key, ms = 0) {
+    clearTimeout(delayedVoice);
+    if (ms) delayedVoice = setTimeout(() => speak(key), ms);
+    else {
+      voice = key;
+      say(key);
+    }
+  }
   function save() {
     persisted = storeCollection(data);
   }
@@ -79,7 +92,15 @@ export function pelangi({
   }
   function shell(body) {
     main.className = "rainbow " + mode;
-    const back = mode === "island" || mode === "sail" ? "home" : "island";
+    const back = ["island", "sail", "lentera"].includes(mode)
+      ? "home"
+      : mode === "edit"
+        ? "room"
+        : mode === "album"
+          ? albumBack
+          : mode in ports || ["nightmap", "festival"].includes(mode)
+            ? "lentera"
+            : "island";
     main.innerHTML = `<header>${btn(back, back === "home" ? "🏠" : "←")}<b>🪙 ${data.coins}</b>${btn("repeat", "↻")}</header>${body}${persisted ? "" : '<small class="saveWarn">Simpanan hanya di tab ini</small>'}`;
     main
       .querySelector("header button")
@@ -93,8 +114,219 @@ export function pelangi({
   }
   function render(next, clip = next) {
     clear();
+    if (next === "album") albumBack = mode === "nest" ? "nest" : "lentera";
     mode = next;
     world.show(mode, data, progress.wear);
+    if (mode in ports) {
+      speak(mode);
+      pick = challenge(mode, {
+        data,
+        btn,
+        shell,
+        chime,
+        save,
+        speak,
+        after: (fn, ms) => {
+          delay = setTimeout(fn, ms);
+        },
+      });
+      return;
+    }
+    if (mode === "lentera" || mode === "nightmap") {
+      const map = mode === "nightmap",
+        ready = data.missions.length === 3;
+      const progress = data.missions.length + "/3";
+      const pins = Object.entries(ports)
+        .map(([id, [, , icon, name, friend]]) => {
+          const label = (data.missions.includes(id) ? "✓ " : "") + name;
+          return map
+            ? btn(
+                "visit-" + id,
+                "<span>" +
+                  icon +
+                  "</span>" +
+                  label +
+                  "<small>" +
+                  pets[friend][1] +
+                  "</small>",
+              )
+            : '<button data-pin="' +
+                id +
+                '" data-do="walk-' +
+                id +
+                '">' +
+                icon +
+                "<small>" +
+                label +
+                "</small></button>";
+        })
+        .join("");
+      speak(
+        map
+          ? "nightmap"
+          : ready && !data.lit
+            ? "lightup"
+            : data.missions.length
+              ? data.lit
+                ? "lentera"
+                : "nextmission"
+              : "guide22",
+      );
+      const beacon = btn(
+        "lightup",
+        data.lit ? "✨ Mercusuar" : "🏮 Nyalakan mercusuar",
+        "turq",
+      );
+      if (map)
+        shell(
+          '<article class="market"><b>🏮 Pulau Lentera · ' +
+            progress +
+            "</b><p>" +
+            (data.lit
+              ? "Perahu sudah pulang!"
+              : "Bantu tiga teman agar perahu bisa pulang.") +
+            '</p><div class="stock">' +
+            pins +
+            '</div><div class="tools">' +
+            btn("island", "⛵ Pelangi") +
+            btn("room", "🏡 Rumah") +
+            (ready ? beacon : "") +
+            "</div></article>",
+        );
+      else {
+        shell(
+          '<div class="welcome">' +
+            (ready ? beacon : "🏮 Pulau Lentera · " + progress) +
+            "</div>" +
+            pins +
+            '<div class="joystick" aria-label="Joystick Uwi"><i></i></div><div class="dock">' +
+            btn("nightmap", "🗺️ Misi") +
+            btn("album", "🐾 Koleksi") +
+            "</div>",
+        );
+        stopStick = joystick(main.querySelector(".joystick"), world.direction);
+      }
+      return;
+    }
+    if (mode === "festival") {
+      speak(mode);
+      shell(
+        "<footer><strong>Mercusuar menyala!</strong><p>🏮 Lentera untuk rumah Uwi</p>" +
+          btn("room", "🏡 Hias rumah", "turq") +
+          "</footer>",
+      );
+      return;
+    }
+    if (mode === "album") {
+      const needed = 3 * (1 + data.friends.filter((id) => !pets[id][3]).length);
+      speak(needed <= 9 && data.stars >= needed ? "morepets" : mode);
+      shell(
+        '<article class="market"><b>🐾 Koleksi ' +
+          data.friends.length +
+          "/6 · ⭐ " +
+          data.stars +
+          '</b><div class="stock">' +
+          Object.entries(pets)
+            .map(([id, [icon, name, , mission]]) => {
+              const owned = data.friends.includes(id);
+              const action = owned
+                ? "friend-" + id
+                : mission
+                  ? "visit-" + mission
+                  : data.stars >= needed
+                    ? "adopt-" + id
+                    : "island";
+              return btn(
+                action,
+                "<span>" +
+                  icon +
+                  "</span>" +
+                  name +
+                  "<small>" +
+                  (owned
+                    ? data.pet === id
+                      ? "✓ Bersama"
+                      : "Ajak"
+                    : mission
+                      ? ports[mission][3]
+                      : data.stars >= needed
+                        ? "Adopsi"
+                        : "⭐ " + needed) +
+                  "</small>",
+                owned ? "owned" : "",
+              );
+            })
+            .join("") +
+          "</div>" +
+          btn("nest", "🥚 Sarang", "turq") +
+          "</article>",
+      );
+      return;
+    }
+    if (mode === "edit") {
+      if (clip) speak("arrange");
+      const inventory = data.owned
+        .map((id) =>
+          btn("item-" + id, goods[id][0], focus === id ? "turq" : ""),
+        )
+        .join("");
+      const handles = Object.keys(data.layout)
+        .map(
+          (id) =>
+            '<button aria-label="Geser ' +
+            goods[id][1] +
+            '" data-handle="' +
+            id +
+            '"></button>',
+        )
+        .join("");
+      shell(
+        handles +
+          '<footer><div class="shelf">' +
+          inventory +
+          '</div><div class="tools">' +
+          (focus
+            ? btn("rotate", "↻ Putar") + btn("pack", "📦 Simpan")
+            : "Geser barang") +
+          btn("room", "Selesai", "turq") +
+          "</div></footer>",
+      );
+      for (const el of main.querySelectorAll("[data-handle]")) {
+        const key = el.dataset.handle;
+        el.classList.toggle("chosen", key === focus);
+        // Stop a quick drag from starting a fling that swallows the next tap.
+        el.addEventListener(
+          "touchmove",
+          (event) => {
+            if (event.cancelable) event.preventDefault();
+          },
+          { passive: false },
+        );
+        el.onpointerdown = (e) => {
+          if (!e.isPrimary) return;
+          el.setPointerCapture(e.pointerId);
+          const start = data.layout[key];
+          el.onpointermove = (m) => {
+            if (!el.hasPointerCapture(m.pointerId)) return;
+            world.dragItem(
+              key,
+              start,
+              m.clientX - e.clientX,
+              m.clientY - e.clientY,
+            );
+            detach(key);
+          };
+          el.onlostpointercapture = () => {
+            save();
+            if (focus !== key) {
+              focus = key;
+              render("edit", "");
+            }
+          };
+        };
+      }
+      return;
+    }
     voice =
       clip ||
       { destinations: "island", shop: "shop", room: "room", island: "island" }[
@@ -136,8 +368,9 @@ export function pelangi({
          .map(([id, [, , emoji, name]]) =>
            btn("visit-" + id, `<span>${emoji}</span>${name}`),
          )
-         .join("")
+         .join("") + btn("lentera", "<span>🏮</span>Lentera")
      : Object.entries(goods)
+         .filter(([, g]) => Number.isFinite(g[2]))
          .map(([id, [emoji, name, cost]]) =>
            btn(
              "buy-" + id,
@@ -152,7 +385,7 @@ export function pelangi({
     }
     if (mode === "room") {
       shell(`<div class="welcome">Rumah Uwi</div><footer><strong>${selected === null ? (data.owned.length ? "Pilih dekorasi" : "Cari dekorasi di toko") : selected === "remove" ? "Simpan barang yang mana?" : "Pilih tempat untuk " + goods[selected][1]}</strong>
- <div class="tools">${selected === null ? data.owned.map((id) => btn("decor-" + id, goods[id][0])).join("") + (data.slots.some(Boolean) ? btn("remove", "📦") : "") + btn("shop", "🛍️ Toko", "turq") : [0, 1, 2].map((i) => btn("slot-" + i, ["Kiri", "Tengah", "Kanan"][i])).join("") + btn("room", "×")}</div></footer>`);
+ <div class="tools">${selected === null ? (data.owned.length ? btn("edit", "✥ Atur bebas", "turq") : "") + data.owned.map((id) => btn("decor-" + id, goods[id][0])).join("") + (data.slots.some(Boolean) ? btn("remove", "📦") : "") + btn("shop", "🛍️ Toko", "turq") : [0, 1, 2].map((i) => btn("slot-" + i, ["Kiri", "Tengah", "Kanan"][i])).join("") + btn("room", "×")}</div></footer>`);
       main
         .querySelector("[data-do=remove]")
         ?.setAttribute("aria-label", "Simpan dekorasi");
@@ -170,9 +403,12 @@ export function pelangi({
  <strong>${data.pet ? pets[data.pet][0] + " " + pets[data.pet][1] : ready ? "Telur menetas! Pilih teman" : "Kumpulkan " + (3 - data.stars) + " bintang lagi"}</strong>
  <div class="tools">${
    data.pet
-     ? btn("feed", "🍎 Makan") + btn("play", "⚽ Main", "turq")
+     ? btn("feed", "🍎 Makan") +
+       btn("play", "⚽ Main", "turq") +
+       btn("album", "🐾 Koleksi")
      : ready
        ? Object.entries(pets)
+           .filter(([, p]) => !p[3])
            .map(([id, [emoji, name]]) => btn("adopt-" + id, emoji + " " + name))
            .join("")
        : btn("fishing", "🎣 Pancing") + btn("racing", "🏎️ Balapan")
@@ -231,7 +467,49 @@ export function pelangi({
       );
     }, 1150);
   }
+  function detach(key) {
+    data.slots = data.slots.map((v) => (v === key ? null : v));
+  }
   function act(id, b) {
+    if (id.startsWith("pick-")) return pick(b);
+    if (id === "lightup" && data.missions.length === 3) {
+      data.lit = true;
+      if (!data.owned.includes("lantern")) data.owned.push("lantern");
+      save();
+      chime([523, 659, 784, 1046, 1318]);
+      return render("festival");
+    }
+    if (id === "edit") focus = Object.keys(data.layout)[0];
+    if (id.startsWith("item-") || id === "rotate" || id === "pack") {
+      if (id === "pack") {
+        detach(focus);
+        delete data.layout[focus];
+        focus = null;
+      } else if (id === "rotate")
+        data.layout[focus][2] =
+          (data.layout[focus][2] + Math.PI / 4) % (Math.PI * 2);
+      else {
+        focus = id.slice(5);
+        if (!data.layout[focus]) {
+          const choices = [1, -0.6, 2.5].flatMap((z) =>
+            [0, -1.45, 1.45, -2.88, 2.88].map((x) => [x, z, 0]),
+          );
+          data.layout[focus] =
+            choices.find(([x, z]) =>
+              Object.values(data.layout).every(
+                ([a, b]) => Math.hypot(a - x, b - z) > 1.1,
+              ),
+            ) || choices[0];
+        }
+      }
+      save();
+      return render("edit", "");
+    }
+    if (id.startsWith("friend-")) {
+      data.pet = id.slice(7);
+      save();
+      return render(albumBack);
+    }
     if (id === "home") return leave();
     if (id === "repeat") {
       clearTimeout(delayedVoice);
@@ -240,13 +518,13 @@ export function pelangi({
     if (id.startsWith("answer-")) return answer(id.slice(7), b);
     if (id.startsWith("walk-")) {
       const dest = id.slice(5),
-        [x, z] = sites[dest];
+        [x, z] = ports[dest] || sites[dest];
       world.go(x, z + 0.89, () => render(dest, dest));
       return;
     }
     if (id.startsWith("visit-")) {
       const dest = id.slice(6);
-      render("island", "");
+      render(dest in ports ? "lentera" : "island", "");
       act("walk-" + dest);
       return;
     }
@@ -275,8 +553,12 @@ export function pelangi({
       selected = null;
       return render("room", "placed");
     }
-    if (id.startsWith("adopt-") && data.stars >= 3 && !data.pet) {
+    if (
+      id.startsWith("adopt-") &&
+      data.stars >= 3 * (1 + data.friends.filter((k) => !pets[k][3]).length)
+    ) {
       data.pet = id.slice(6);
+      data.friends.push(data.pet);
       save();
       chime([523, 659, 784, 1046]);
       render("nest");

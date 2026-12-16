@@ -447,3 +447,189 @@ main nav.trio .card i {
     font-size: 16px;
   }
 }
+main nav.four .card i {
+  display: none;
+}
+main nav.four .nightStart {
+  --accent: #8353cc;
+  background: #f7efff;
+}
+@media (min-aspect-ratio: 4/5) {
+  main nav.trio.four .card {
+    width: min(23vw, 320px);
+    padding-inline: 0.65vw;
+  }
+  main nav.trio.four .card strong {
+    font-size: min(3.75dvh, 2.08vw, 27px);
+  }
+  main nav.trio.four .card span {
+    font-size: min(2.4dvh, 1.45vw, 18px);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  main nav.trio.four .sailNow,
+  main nav.trio.four .nightStart {
+    grid-column: auto;
+    grid-row: 1;
+    gap: 1vw;
+  }
+  main nav.trio.four .card strong {
+    font-size: 4.15vw;
+  }
+  main nav.trio.four .card span {
+    font-size: 3vw;
+  }
+  main nav.trio.four .card b {
+    height: 8vw;
+    font-size: 5vw;
+  }
+}
+.rainbow.lentera .welcome {
+  font-size: clamp(19px, 4dvh, 30px);
+  top: 12%;
+  background: #382772;
+  color: white;
+  pointer-events: auto;
+}
+.lentera:has(.near) .welcome:not(:has(button)) {
+  visibility: hidden;
+}
+.lentera [data-pin] small {
+  white-space: nowrap;
+}
+.rainbow .deck {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin: 1rem 0 0.5rem;
+}
+.rainbow .tile {
+  background: #7848c2;
+  color: white;
+  box-shadow: 0 5px #51358b;
+  padding: 0;
+  min-width: 0;
+  min-height: clamp(56px, 10dvh, 92px);
+  font-size: clamp(24px, 5dvh, 44px);
+}
+.rainbow.orders .deck {
+  grid-template-columns: repeat(4, 1fr);
+}
+.rainbow.spell .deck {
+  display: flex;
+  justify-content: center;
+}
+.spell .tile {
+  width: 18%;
+}
+.tile:disabled {
+  opacity: 1;
+  background: #fff;
+  color: #352b61;
+}
+.rainbow .matched,
+.tile:disabled {
+  background: #9de9cb;
+  color: #21466c;
+}
+.rainbow.pairs .tile:disabled {
+  font-size: clamp(14px, 3vw, 22px);
+  background: white;
+}
+.rainbow.pairs .tile.matched {
+  background: #9de9cb;
+}
+.rating {
+  color: #c47706;
+  letter-spacing: 0.1em;
+  font-size: 1.35em;
+}
+.goal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: clamp(28px, 5dvh, 46px);
+  font-weight: 900;
+}
+.goal span {
+  width: 1.4em;
+  border-bottom: 4px solid #24aeae;
+  border-radius: 8px;
+}
+@media (max-width: 550px) and (orientation: portrait) {
+  .rainbow.pairs .deck {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .rainbow.pairs .tile {
+    min-height: clamp(46px, 8dvh, 74px);
+  }
+  .rainbow.pairs .tile:disabled {
+    font-size: 24px;
+  }
+}
+.rainbow [data-handle] {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(50px, 14vw, 108px);
+  aspect-ratio: 1;
+  background: transparent;
+  box-shadow: none;
+  border: 2px dashed white;
+  touch-action: none;
+}
+.rainbow [data-handle].chosen {
+  border: 4px solid #018688;
+  z-index: 1;
+}
+.rainbow.edit footer {
+  z-index: 2;
+  padding: 5px;
+  bottom: 2%;
+}
+.shelf {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 4px 9px;
+}
+.shelf button {
+  padding: 4px;
+  font-size: 24px;
+}
+.edit .tools {
+  align-items: center;
+  margin: 0 0 6px;
+  gap: 6px;
+}
+.edit .tools button {
+  font-size: 16px;
+  padding: 5px;
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .rainbow.edit footer {
+    display: flex;
+    width: 92%;
+    gap: 10px;
+    align-items: center;
+  }
+  .edit .tools {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    margin: 0;
+  }
+  .shelf {
+    flex: 1;
+  }
+  .rainbow.lentera .welcome {
+    top: 2%;
+    padding: 2px;
+    font-size: 17px;
+  }
+  .rainbow .puzzle {
+    padding: 6px 12px;
+  }
+  .rainbow .deck {
+    margin-top: 6px;
+  }
+}

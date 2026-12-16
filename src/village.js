@@ -35,7 +35,9 @@ function animal(scene, name) {
   const fox = name === "Uwi",
     bunny = name === "Mimi",
     turtle = name === "Toto";
-  const fur = fox ? orange : bunny ? 0xfff8ee : turtle ? 0x85d13f : honey;
+  const fur =
+    { Lumi: 0xf6ab63, Moka: 0xb36b48, Nala: 0x90a5cc }[name] ??
+    (fox ? orange : bunny ? 0xfff8ee : turtle ? 0x85d13f : honey);
   const root = group(scene),
     body = group(root),
     head = group(body, 0, 1.6, 0),
@@ -73,10 +75,14 @@ function animal(scene, name) {
     arms.push(arm);
     orb(arm, fur, a * 0.08, -0.17, 0, 0.155, 0.31, 0.16);
     orb(arm, fox ? brown : fur, a * 0.1, -0.4, 0, 0.145);
-    if (fox) {
+    if (name === "Moka" || name === "Nala") {
+      const r = name === "Moka" ? 0.3 : 0.43;
+      orb(head, fur, a * 0.68, 0.56, -0.07, r);
+      orb(head, pink, a * 0.68, 0.56, 0.05, r * 0.7);
+    } else if (fox || name === "Lumi") {
       const ear = group(head, a * 0.56, 0.61, 0);
       ear.rotation.z = -a * 0.26;
-      shape(ear, cone, orange, 0, 0.11, 0, 0.37, 0.86, 0.27);
+      shape(ear, cone, fur, 0, 0.11, 0, 0.37, 0.86, 0.27);
       shape(ear, cone, pink, 0, 0.14, 0.1, 0.235, 0.59, 0.21);
       orb(head, cream, a * 0.3, -0.053, 0.44, 0.47, 0.29, 0.24).rotation.z =
         a * 0.22;
@@ -92,7 +98,13 @@ function animal(scene, name) {
   }
   orb(
     head,
-    fox ? ink : bunny ? pink : turtle ? 0x52952b : orange,
+    fox || name === "Moka" || name === "Nala"
+      ? ink
+      : bunny
+        ? pink
+        : turtle
+          ? 0x52952b
+          : orange,
     0,
     0.053,
     0.665,

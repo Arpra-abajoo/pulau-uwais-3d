@@ -1,3 +1,4 @@
+import { ports, lighthouse } from "./mercusuar.js";
 import * as T from "three";
 import { animal, group, shape, orb, cube, batch } from "./village.js";
 import { pets, goods } from "./koleksi.js";
@@ -206,15 +207,18 @@ function interior(root, models) {
   }
   disc(p, red, 0, 0.012, 0.92, 3.65, 0.017, 1.65);
   disc(p, 0xffaf78, 0, 0.023, 0.92, 3.42, 0.015, 1.49);
-  for (const x of [-2, 0, 2]) {
-    disc(p, wood, x, 0.19, -0.49, 0.82, 0.36);
-    disc(p, 0xffc955, x, 0.41, -0.49, 0.88, 0.12);
-  }
+
   batch(p, root);
   const decor = {};
   for (const key of Object.keys(goods)) {
     const g = (decor[key] = group(root));
-    if (key === "plant") {
+    if (key === "lantern") {
+      for (const y of [0.12, 1.13]) disc(g, wood, 0, y, 0, 0.39, 0.16);
+      orb(g, red, 0, 0.63, 0, 0.48, 0.58, 0.48);
+      for (const y of [0.31, 0.63, 0.95])
+        disc(g, yellow, 0, y, 0, y === 0.63 ? 0.51 : 0.43, 0.07);
+      cube(g, light, 0, 0.65, 0.48, 0.21, 0.34, 0.04);
+    } else if (key === "plant") {
       disc(g, red, 0, 0.27, 0, 0.36, 0.54);
       for (let i = -1; i < 2; i++)
         orb(
@@ -334,6 +338,9 @@ export function archipelago(models) {
     room = group(scene),
     race = group(scene);
   terrain(island);
+  const night = group(scene),
+    illuminate = lighthouse(night);
+  let activeSites = sites;
   const { ripples: water, surface } = sea(ocean);
   const coast = group(ocean);
   for (const x of [-4.6, 4.2]) {
@@ -439,20 +446,29 @@ export function archipelago(models) {
     dest = null;
     moveX = moveZ = 0;
     island.visible = ["island", "shop", "destinations"].includes(mode);
-    room.visible = ["room", "nest"].includes(mode);
+    const before = activeSites;
+    night.visible = [
+      "lentera",
+      "nightmap",
+      "pairs",
+      "orders",
+      "spell",
+      "festival",
+    ].includes(mode);
+    activeSites = night.visible ? ports : sites;
+    room.visible = ["room", "nest", "edit", "album"].includes(mode);
     race.visible = mode === "racing";
     ocean.visible = ["sail", "fishing"].includes(mode);
     coast.visible = boat.visible = mode === "sail";
     coral.visible = mode === "fishing";
-    hero.root.visible = !race.visible && mode !== "fishing";
+    hero.root.visible = mode !== "edit" && !race.visible && mode !== "fishing";
     hat.visible = !!wear;
     egg.visible = mode === "nest" && !data.pet;
     for (const [id, o] of Object.entries(furniture)) {
-      const i = data.slots.indexOf(id);
-      o.visible = i >= 0 && mode === "room";
-      o.position.set((i - 1) * 2, 0.48, -0.49);
+      o.visible = !!data.layout[id] && ["room", "edit"].includes(mode);
+      if (o.visible) moveItem(id);
     }
-    if (mode === "sail") {
+    if (before !== activeSites || mode === "sail" || mode === "festival") {
       xp = fx = 0;
       zp = fz = 2;
     }
@@ -490,7 +506,7 @@ export function archipelago(models) {
     if (mode === "fishing") {
       const hit = ray.intersectObjects(fishes, true)[0];
       if (hit) return fishes.indexOf(hit.object.parent);
-    } else if (v && mode === "island") {
+    } else if (v && ["island", "lentera"].includes(mode)) {
       const radius = Math.max(1, Math.hypot(v.x / 7.15, v.z / 5.34));
       go(v.x / radius, v.z / radius);
     }
@@ -512,7 +528,8 @@ export function archipelago(models) {
       width = 7.8,
       speed = 0;
     const pet = buddies[data.pet];
-    if (island.visible) {
+    if (island.visible || night.visible) {
+      if (night.visible) illuminate(t, data);
       pitch = 0.84;
       height = 10.8;
       width = 10.4;
@@ -539,7 +556,7 @@ export function archipelago(models) {
       const radius = Math.max(1, Math.hypot(xp / 7.15, zp / 5.34));
       xp /= radius;
       zp /= radius;
-      for (const [sx, sz] of Object.values(sites)) {
+      for (const [sx, sz] of Object.values(activeSites)) {
         const gap = Math.hypot(xp - sx, zp - sz + 0.55);
         if (gap > 0.001 && gap < 1.15 && !dest) {
           xp = sx + ((xp - sx) / gap) * 1.15;
@@ -551,6 +568,20 @@ export function archipelago(models) {
       fz = T.MathUtils.damp(fz, zp * 0.7, 7, dt);
       x = fx;
       z = fz;
+      if (night.visible) {
+        pitch = 0.64;
+        z = fz * 0.58;
+        width = 11.3;
+        height = 12.5;
+      }
+      if (mode === "festival") {
+        x = 0;
+        z = -4.35;
+        pitch = 0.24;
+        y = 2.3;
+        width = 7;
+        height = 9;
+      }
       hero.root.rotation.y = speed ? Math.atan2(dx, dz) : 0.12;
       if (pet) {
         pet.scale.setScalar(0.43);
@@ -578,6 +609,11 @@ export function archipelago(models) {
     } else if (room.visible) {
       width = 7.6;
       height = 6.5;
+      if (mode === "edit") {
+        pitch = 0.94;
+        height = 9;
+        z = 1.76;
+      }
       y = 0.35;
       pos.set(mode === "room" ? 0 : -1.24, 0.05, 1.16);
       hero.root.rotation.y = 0.29;
@@ -663,17 +699,37 @@ export function archipelago(models) {
       el.style.left = (v.x + 1) * 50 + "%";
       el.style.top = (1 - v.y) * 50 + "%";
     };
-    if (mode === "island") {
-      for (const [id, [sx, sz]] of Object.entries(sites)) {
+    if (mode === "edit")
+      for (const el of document.querySelectorAll("[data-handle]"))
+        anchor(
+          el,
+          furniture[el.dataset.handle].position
+            .clone()
+            .add(new T.Vector3(0, 0.64, 0)),
+        );
+    if (mode === "island" || mode === "lentera") {
+      for (const [id, [sx, sz]] of Object.entries(activeSites)) {
         const el = document.querySelector('[data-pin="' + id + '"]');
         if (!el) continue;
-        anchor(el, new T.Vector3(sx, 1.24, sz));
+        anchor(
+          el,
+          night.visible
+            ? sx === 0
+              ? new T.Vector3(2.52, 1.3, sz)
+              : new T.Vector3(sx, 0, sz + 2.45)
+            : new T.Vector3(sx, 1.24, sz),
+        );
         const px = (parseFloat(el.style.left) * innerWidth) / 100,
           py = (parseFloat(el.style.top) * innerHeight) / 100;
         const near = Math.hypot(xp - sx, zp - sz) < 1.99;
         el.classList.toggle("near", near);
         if (near) {
-          el.style.top = innerHeight < 530 ? "10%" : "15.5%";
+          el.style.top =
+            night.visible && data.missions.length === 3
+              ? "30%"
+              : innerHeight < 530
+                ? "10%"
+                : "15.5%";
           el.style.left = "50%";
         }
         if (
@@ -722,5 +778,19 @@ export function archipelago(models) {
         );
     renderer.render(scene, camera);
   }
-  return { show, frame, go, direction, pointAt, animate };
+  function moveItem(id) {
+    const [x, z, r] = data.layout[id];
+    furniture[id].position.set(x, 0.05, z);
+    furniture[id].rotation.y = r;
+  }
+  function dragItem(id, start, dx, dz) {
+    const unit = (2 * camera.top) / innerHeight;
+    data.layout[id] = [
+      T.MathUtils.clamp(start[0] + dx * unit, -3, 3),
+      T.MathUtils.clamp(start[1] + (dz * unit) / Math.sin(0.94), -1, 3),
+      start[2],
+    ];
+    moveItem(id);
+  }
+  return { dragItem, show, frame, go, direction, pointAt, animate };
 }

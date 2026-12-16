@@ -1,12 +1,28 @@
-# Pulau Uwais 3D Adventure v2.1
+# Pulau Uwais 3D Adventure v2.2
 
 Game literasi untuk TK B dan SD kelas 1. Pilih **Petualangan** untuk mengikuti cerita atau **Mini Game** untuk bermain empat latihan lama. Tidak ada batas waktu maupun pengurangan nilai.
+
+## Pulau Lentera
+
+Pilih **Pulau Lentera** di beranda. Ketuk penanda atau buka **Misi** untuk memilih tujuan. Selesaikan tiga misi dalam urutan apa saja.
+
+- **Kartu** bersama Lumi si kucing. Buka dua kartu untuk memasangkan gambar dengan kata. Cari lima pasangan.
+- **Kedai** bersama Moka si beruang. Ikuti urutan dua bahan untuk setiap pesanan.
+- **Eja** bersama Nala si koala. Ketuk huruf sesuai urutan dari kiri ke kanan.
+
+Setiap pasangan atau soal benar memberi dua koin dan satu bintang. Selesaikan lima soal dalam satu permainan untuk menyalakan lentera di kios dan membuka teman baru. Keluar di tengah permainan akan mengulang soal dari awal saat kembali. Koin dan bintang tetap tersimpan. Setelah ketiganya selesai, ketuk **Nyalakan mercusuar** untuk mendapatkan lentera rumah. Hadiah koleksi hanya diberikan sekali.
+
+Di **Koleksi**, pilih hewan yang sudah terbuka untuk diajak berjalan. Kiki, Lulu dan Bimo bisa diadopsi satu per satu pada 3, 6 dan 9 bintang. Bintang tidak berkurang.
+
+Di **Rumah**, ketika sudah punya dekorasi, ketuk **Atur bebas**. Pilih ikon barang, geser garis di sekeliling barang dengan satu jari, lalu gunakan **Putar** atau **Simpan**. Ketuk **Selesai** untuk melihat hasil. Semua tujuh barang dapat dipasang sekaligus. Barang bisa bertumpuk, pilih ikonnya lagi untuk memindahkan yang tertutup. Posisi disimpan otomatis di browser yang sama, termasuk saat pertama kali memindahkan barang dari tiga posisi lama.
+
+Jalankan `npm run test:lentera` dengan server lokal di port 5186 atau atur variabel lingkungan `GAME_URL` ke alamat permainan. Tes menggunakan emulasi sentuh Chrome pada ukuran 390 × 844 dan 1024 × 768 beserta orientasi sebaliknya.
 
 ## Pulau Pelangi
 
 1. Ketuk **Pulau Pelangi** di beranda untuk naik perahu. Geser joystick dengan satu jari, ketuk tanah, atau gunakan tombol panah maupun WASD. Ketuk penanda tempat untuk berjalan ke sana. Tombol **Peta** menampilkan semua tujuan. Joystick juga tersedia di **Petualangan → Peta → Jelajah** pada bagian desa yang sudah terbuka.
 2. Di **Memancing**, dengarkan bunyi vokal dan ketuk huruf atau ikan yang sesuai. Di **Balapan**, pilih jalur dengan suku kata yang melengkapi nama benda. Ada lima soal per permainan. Setiap jawaban benar memberi dua koin dan satu bintang. Hadiah masuk langsung, termasuk bila permainan dihentikan sebelum soal kelima.
-3. Setelah tiga bintang dari kedua permainan baru terkumpul, kunjungi **Sarang** untuk memilih satu teman tetap. Kiki, Lulu atau Bimo bisa diberi makan, diajak bermain bola, dan menemani Uwi di pulau serta desa.
+3. Setelah tiga bintang terkumpul, kunjungi **Sarang** untuk memilih teman pertama. Kiki, Lulu atau Bimo bisa diberi makan, diajak bermain bola, dan menemani Uwi di pulau serta desa.
 4. Beli dekorasi seharga 4–10 koin di **Toko**. Di **Rumah**, ketuk barang lalu pilih kiri, tengah atau kanan. Memindahkan dua barang yang sudah terpasang akan menukar tempatnya. Gunakan ikon kotak untuk menyimpan kembali dekorasi. Barang yang dibeli tetap menjadi milik pemain.
 5. Saldo awal berasal dari empat koin per misi piknik yang tercatat di simpanan lama. Setiap misi berikutnya memberi empat koin. Koin hanya untuk bermain, tanpa pembayaran. Koleksi, saldo, bintang dan teman disimpan lokal pada browser yang sama, bersama untuk kedua jenjang. Gunakan satu tab untuk menghindari penimpaan simpanan.
 
@@ -92,7 +108,7 @@ Buka [game di komputer lokal](http://localhost:5186/). Jika server sudah berjala
 
 Pada HP tegak, kamera mendekat agar karakter dan balok terlihat lebih besar. Pilihan kata terbagi dua baris pada layar sempit. Putar perangkat untuk mengubah tata letak tanpa mengulang soal.
 
-Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 111 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json, src/cerita.json dan src/pelangi.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak meminta identitas anak.
+Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 135 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json, src/cerita.json, src/pelangi.json dan src/lentera.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak meminta identitas anak.
 
 Untuk uji otomatis, pasang Google Chrome di komputer pengembang dan jalankan `npm test` di terminal kedua. Playwright memainkan 20 soal di empat ukuran layar, mengecek jawaban salah dan benar, progres serta navigasi. Jalankan `npm run test:adventure` untuk mencoba kedua jenjang, pilihan jalur, peta, bantuan, perubahan orientasi, simpanan lokal dan koleksi. Jalankan `npm run test:pelangi` untuk simulasi sentuh dan rotasi di Pulau Pelangi, penetasan, pembelian, perubahan tata letak, pemuatan ulang serta perolehan koin desa. Gambar tes tersimpan di `test-results/`. Dengarkan suara dan coba sentuhan pada tablet asli sebelum digunakan di kelas.
 

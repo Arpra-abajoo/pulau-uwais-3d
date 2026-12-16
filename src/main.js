@@ -1,5 +1,6 @@
 import { pelangi } from "./pelangi.js";
 import { collection } from "./koleksi.js";
+import nightLines from "./lentera.json";
 import audioIsland from "./pelangi.json";
 import { adventure } from "./adventure.js";
 import lines from "./cerita.json";
@@ -52,7 +53,7 @@ function say(key) {
       .find((v) => /^id(?:[-_]|$)/i.test(v.lang));
     if (!voice) return;
     const u = new SpeechSynthesisUtterance(
-      narration[key] || lines[key] || audioIsland[key],
+      narration[key] || lines[key] || audioIsland[key] || nightLines[key],
     );
     u.lang = "id-ID";
     u.voice = voice;
@@ -140,7 +141,7 @@ function shortcut(
   target = "sail",
 ) {
   const nav = main.querySelector("nav");
-  nav.classList.add("trio");
+  nav.classList.add("trio", "four");
   nav.insertAdjacentHTML(
     "beforeend",
     `<button class="card sailNow"><b>⛵</b><span><strong>${title}</strong>${subtitle}</span><i>›</i></button>`,
@@ -148,6 +149,14 @@ function shortcut(
   nav.lastElementChild.onclick = () => {
     unlock();
     expansion.enter(target);
+  };
+  nav.insertAdjacentHTML(
+    "beforeend",
+    '<button class="card nightStart"><b>🏮</b><span><strong>Pulau Lentera</strong>Misi mercusuar</span></button>',
+  );
+  nav.lastElementChild.onclick = () => {
+    unlock();
+    expansion.enter(target === "sail" ? "lentera" : "nightmap");
   };
 }
 function home() {
