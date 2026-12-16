@@ -1,6 +1,14 @@
-# Pulau Uwais 3D
+# Pulau Uwais 3D Adventure v2.0
 
-Game literasi bahasa Indonesia untuk TK B dan SD kelas 1. Anak memilih jenjang dan level, mengetuk balok untuk mengisi slot kuning, lalu mengumpulkan lima bintang. Tidak ada batas waktu atau pengurangan nilai. Keluar dari level akan mengulang sesi.
+Game literasi untuk TK B dan SD kelas 1. Pilih **Petualangan** untuk mengikuti cerita atau **Mini Game** untuk bermain empat latihan lama. Tidak ada batas waktu maupun pengurangan nilai.
+
+## Piknik di Seberang Sungai
+
+1. Pilih jenjang, buka peta Desa Uwais dan ketuk lokasi berbintang. Uwi berjalan ke sana. Ketuk jalan untuk bergerak di area terbuka atau ketuk penduduk untuk mengajaknya bicara. Tombol panah melingkar mengulang suara.
+2. Bantu Mimi memetik apel, bangun jembatan bersama Toto, lalu pilih jalan bunga atau kupu-kupu. Temui Pipi untuk mendapatkan topi bertema jalurmu. Mainkan bola di lapangan dan siapkan piknik. Setiap misi memberikan satu bintang dan empat koin skor. Koin belum memiliki fungsi belanja.
+3. Dengarkan cerita di Buku Ajaib setelah kelima misi selesai. Ketuk ikon rumah di beranda untuk mencoba topi yang sudah terkumpul. Main ulang untuk menemukan jalur satunya. Pilihan TK B berfokus pada huruf awal dan suku kata, sedangkan SD mencakup penyusunan kata dan instruksi dua langkah.
+
+Progres petualangan per jenjang, jalur dan koleksi tersimpan di localStorage browser ini setelah misi atau pilihan jalur. Menutup halaman di tengah soal mengulang soal itu. Menghapus data situs menghapus simpanan. Tombol Ulang memulai ulang episode jenjang tersebut dan tetap menyimpan koleksi topi. Mini Game selalu memulai sesi baru. Tidak diperlukan akun.
 
 [Mainkan Pulau Uwais 3D](https://arpra-abajoo.github.io/pulau-uwais-3d/) di HP, tablet, atau komputer.
 
@@ -14,12 +22,19 @@ pulau-uwais-3d/
 ├── blender/generate_assets.py
 ├── public/audio/
 ├── public/models/pulau.glb
+├── docs/petualangan-uwi.md
 ├── src/
+│   ├── adventure.css
+│   ├── adventure.js
+│   ├── cerita.json
+│   ├── episode.js
+│   ├── village.js
 │   ├── layout.js
 │   ├── main.js
 │   ├── narasi.json
 │   ├── stage.js
 │   └── style.css
+├── tests/adventure.mjs
 ├── tests/play.mjs
 ├── index.html
 ├── package.json
@@ -62,9 +77,9 @@ Buka [game di komputer lokal](http://localhost:5186/). Jika server sudah berjala
 
 Pada HP tegak, kamera mendekat agar karakter dan balok terlihat lebih besar. Pilihan kata terbagi dua baris pada layar sempit. Putar perangkat untuk mengubah tata letak tanpa mengulang soal.
 
-Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 55 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak menyimpan data anak.
+Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 90 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json dan src/cerita.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak meminta identitas anak.
 
-Untuk uji otomatis, pasang Google Chrome di komputer pengembang dan jalankan `npm test` di terminal kedua. Playwright memainkan 20 soal di empat ukuran layar, mengecek jawaban salah dan benar, progres serta navigasi. Gambar tes tersimpan di `test-results/`. Dengarkan suara dan coba sentuhan pada tablet asli sebelum digunakan di kelas.
+Untuk uji otomatis, pasang Google Chrome di komputer pengembang dan jalankan `npm test` di terminal kedua. Playwright memainkan 20 soal di empat ukuran layar, mengecek jawaban salah dan benar, progres serta navigasi. Jalankan `npm run test:adventure` untuk mencoba kedua jenjang, pilihan jalur, peta, bantuan, perubahan orientasi, simpanan lokal dan koleksi. Gambar tes tersimpan di `test-results/`. Dengarkan suara dan coba sentuhan pada tablet asli sebelum digunakan di kelas.
 
 Untuk menguji versi produksi, jalankan perintah berikut.
 
@@ -76,6 +91,10 @@ npm run preview -- --port 5193 --strictPort
 Di PowerShell lain, jalankan `$env:GAME_URL='http://localhost:5193'` lalu `npm test`. Vite membuat URL relatif agar berfungsi di subfolder Pages. Sajikan folder dist melalui HTTP.
 
 ## Arsitektur dan pengembangan
+
+- `src/episode.js` memuat data misi dan simpanan lokal berversi. Setiap tantangan memuat petunjuk, urutan jawaban yang dipisahkan spasi, lalu pilihan ketukan.
+- `src/village.js` membangun dunia Three.js, kamera yang mengikuti Uwi, animasi anggota tubuh serta interaksi objek. Pepohonan dan dekorasi dikelompokkan per bagian desa untuk mengurangi pekerjaan GPU.
+- `src/adventure.js` mengelola peta, percakapan, tahapan misi, bantuan, hadiah dan lemari topi.
 
 - `src/main.js` menyimpan urutan materi, mengacak pilihan dan mengelola sesi. Setiap jawaban benar mengisi slot kosong pertama. Huruf yang sama pada BUKU tetap memiliki indeks masing-masing.
 - `src/stage.js` memuat koleksi GLB dengan DRACOLoader, mendeteksi ketukan melalui raycasting dan membatasi pergerakan kamera. Rasio piksel dibatasi untuk mengurangi beban GPU.

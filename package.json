@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build --base=./",
     "preview": "vite preview",
-    "test": "node tests/play.mjs"
+    "test": "node tests/play.mjs",
+    "test:adventure": "node tests/adventure.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.1",

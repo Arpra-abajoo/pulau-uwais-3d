@@ -1,3 +1,6 @@
+import { adventure } from "./adventure.js";
+import lines from "./cerita.json";
+import { load } from "./episode.js";
 import narration from "./narasi.json";
 import "./style.css";
 import { setup } from "./stage.js";
@@ -45,7 +48,7 @@ function say(key) {
       .getVoices()
       .find((v) => /^id(?:[-_]|$)/i.test(v.lang));
     if (!voice) return;
-    const u = new SpeechSynthesisUtterance(narration[key]);
+    const u = new SpeechSynthesisUtterance(narration[key] || lines[key]);
     u.lang = "id-ID";
     u.voice = voice;
     u.rate = 0.9;
@@ -125,11 +128,45 @@ function menu(title, options, goBack, done = false) {
       }),
   );
 }
+let story;
 function home() {
   menu("", [
-    ["Aa", "TK B", "5–6 tahun", () => levels(0)],
-    ["📖", "SD Kelas 1", "6–7 tahun", () => levels(2)],
+    ["🧭", "Petualangan", "Desa Uwais", () => classes(true)],
+    ["Aa", "Mini Game", "Latihan membaca", () => classes(false)],
   ]);
+  main.insertAdjacentHTML(
+    "beforeend",
+    '<button class="round hut" aria-label="Rumah Uwi">🏡</button>',
+  );
+  main.querySelector(".hut").onclick = () => {
+    unlock();
+    story.enter("tk", true);
+  };
+}
+function classes(trip) {
+  const slots = load();
+  menu(
+    trip ? "Petualangan" : "Mini Game",
+    ["tk", "sd"].map((g, i) => {
+      const step = slots[g].step;
+      const sub =
+        trip && step
+          ? step === 5
+            ? "Piknik selesai"
+            : "Lanjutkan · " + step + "/5"
+          : i
+            ? "6–7 tahun"
+            : "5–6 tahun";
+      return [
+        i ? "📖" : "Aa",
+        i ? "SD Kelas 1" : "TK B",
+        sub,
+        () => (trip ? story.enter(g) : levels(i * 2)),
+      ];
+    }),
+    home,
+  );
+  say("pilih");
 }
 function levels(g) {
   grade = g;
@@ -141,7 +178,7 @@ function levels(g) {
       "5 soal",
       () => question(g + i, 0),
     ]),
-    home,
+    () => classes(false),
   );
   say("menu");
 }
@@ -268,12 +305,26 @@ function choose(i) {
   );
 }
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") document.querySelector("#back")?.click();
+  if (e.key === "Escape")
+    document.querySelector("#back,[data-act=exit]")?.click();
   if (/^[1-5]$/.test(e.key)) choose(+e.key - 1);
 });
 setup(choose)
   .then((s) => {
     stage = s;
+    story = adventure({
+      main,
+      stage,
+      home,
+      say,
+      unlock,
+      chime,
+      replay(key) {
+        current = key;
+        if (muted) sound.click();
+        else say(key);
+      },
+    });
     home();
   })
   .catch((error) => {

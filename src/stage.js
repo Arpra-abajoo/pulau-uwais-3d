@@ -1,3 +1,4 @@
+import { village } from "./village.js";
 import { framing, choiceLayout } from "./layout.js";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -21,6 +22,7 @@ export async function setup(pick) {
   const models = (
     await loader.loadAsync(import.meta.env.BASE_URL + "models/pulau.glb")
   ).scene;
+  let world, travelTap;
   const sun = new T.DirectionalLight(0xffedd2, 2.15);
   sun.position.set(-5, 9, 5);
   sun.castShadow = true;
@@ -199,12 +201,14 @@ export async function setup(pick) {
     return o;
   }
   canvas.onpointermove = (e) => {
+    if (travelTap) return;
     target =
       e.pointerType === "touch" ? 0 : (e.clientX / innerWidth - 0.5) * 0.06;
     canvas.style.cursor = hit(e) ? "pointer" : "default";
   };
   canvas.onpointerleave = () => (target = 0);
   canvas.onclick = (e) => {
+    if (travelTap) return travelTap(e);
     const t = hit(e);
     if (t) pick(t.userData.i);
   };
@@ -212,6 +216,8 @@ export async function setup(pick) {
   timer.connect(document);
   renderer.setAnimationLoop((ms) => {
     timer.update(ms);
+    if (travelTap)
+      return world.frame(renderer, Math.min(0.09, timer.getDelta()));
     const t = timer.getElapsed();
     turn = T.MathUtils.damp(turn, target, 4, Math.min(0.05, timer.getDelta()));
     camera.position.set(
@@ -239,6 +245,14 @@ export async function setup(pick) {
     renderer.render(scene, camera);
   });
   return {
+    enter(tap) {
+      world ??= village(models);
+      travelTap = tap;
+      return world;
+    },
+    leave() {
+      travelTap = null;
+    },
     render,
     bump(i) {
       const tile = choices.find((o) => o.userData.i === i);

@@ -36,6 +36,7 @@ try {
     await page.setViewportSize({ width, height });
     await page.waitForSelector(".card");
     if (!mode) await shot("home");
+    await card(1);
     await card(Math.floor(mode / 2));
     await card(mode % 2);
     await page.getByLabel("Putar Ulang Suara").tap();
