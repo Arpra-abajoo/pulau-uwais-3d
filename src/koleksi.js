@@ -82,6 +82,7 @@ function loadBase(old) {
 export function storeCollection(d) {
   try {
     localStorage.setItem(key, JSON.stringify(d));
+    window.dispatchEvent(new Event("uwais-save"));
     return true;
   } catch {
     return false;

@@ -1,0 +1,61 @@
+#sync23 #create24,
+#sync23 #take24 {
+  background: #006e75;
+  color: white;
+  box-shadow: 0 4px #005256;
+}
+.newSea .linkGo {
+  background: #3764aa;
+  color: white;
+  box-shadow: 0 5px #184578;
+}
+.newSea .bloomGo {
+  background: #b32a64;
+  color: white;
+  box-shadow: 0 5px #842053;
+}
+@media (max-width: 550px) {
+  .newSea {
+    gap: 5px;
+  }
+  .newSea button {
+    font-size: clamp(14px, 4vw, 18px);
+    padding: 3px 1.3vw;
+  }
+  .newSea .linkGo {
+    min-width: 46px;
+  }
+}
+.rainbow.mekar .welcome {
+  font-size: clamp(20px, 3.4dvh, 32px);
+  color: #93234c;
+}
+.mekar:has(.near) .welcome {
+  visibility: hidden;
+}
+.rainbow .gardenGame button {
+  min-height: 66px;
+  font-size: clamp(24px, 5dvh, 44px);
+}
+.rainbow.pita .gardenGame button {
+  font-size: clamp(15px, 3.7vw, 24px);
+  overflow-wrap: anywhere;
+}
+.rainbow.pita .phrase {
+  min-height: 1.6em;
+  font-size: 1.05em;
+  color: #026455;
+}
+.rainbow .reel {
+  font-size: clamp(20px, 3.8dvh, 30px);
+  min-height: 55px;
+}
+.rainbow .reel:is(:hover, :active) {
+  transform: translateX(-50%);
+}
+.species {
+  background: #ffe0aa;
+  border-radius: 15px;
+  padding: 12px 2px;
+  font-size: clamp(15px, 3.5vw, 22px);
+}

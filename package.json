@@ -10,7 +10,8 @@
     "test:adventure": "node tests/adventure.mjs",
     "test:pelangi": "node tests/pelangi.mjs",
     "test:lentera": "node tests/lentera.mjs",
-    "test:mutiara": "node tests/mutiara.mjs"
+    "test:mutiara": "node tests/mutiara.mjs",
+    "test:mekar": "node tests/mekar.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.1",

@@ -1,6 +1,24 @@
-# Pulau Uwais 3D Adventure v2.3
+# Pulau Uwais 3D Adventure v2.4
 
 Game literasi untuk TK B dan SD kelas 1. Pilih **Petualangan** untuk mengikuti cerita atau **Mini Game** untuk bermain empat latihan lama. Tidak ada batas waktu maupun pengurangan nilai.
+
+## Pulau Mekar
+
+Buka **Mekar**, lalu ketuk penanda di kebun. Di **Dengar**, cari gambar sesuai kata Pipi. Di **Embun**, bantu Toto mengisi huruf yang hilang. Di **Pita**, susun tiga kata bersama Mimi. Tiap misi terdiri dari lima soal. Tiga kebun yang mekar mengundang sembilan kupu-kupu. Misi dapat diulang.
+
+Ketuk **Pancing** di Mekar untuk memancing dengan gulungan. Geser perahu dengan tombol panah, pilih ikan dengan huruf yang diminta, lalu ketuk **Gulung** dua kali. Tidak ada batas waktu. Ketuk ikon ikan untuk membuka koleksi lima jenis ikan. Mode sekali ketuk tetap tersedia di Mutiara dan Pelangi.
+
+## Cloud keluarga
+
+1. Di perangkat yang menyimpan permainan terbaru, buka **☁️ → Aktifkan cloud keluarga**. Simpan tautan keluarga secara pribadi. Kunci pada tautan memberi akses baca dan tulis. Jangan memposting QR atau tautan tersebut.
+2. Di perangkat lain, pindai QR keluarga atau buka tautan keluarga. Periksa ringkasan lalu pilih **Gunakan cloud**. Perangkat menyimpan cadangan sebelum mengganti data. Hubungkan sekali untuk masing-masing browser. QR manual v2.3 hanya untuk memindahkan satu salinan.
+3. Perubahan otomatis diunggah setelah penyimpanan lokal. Perangkat lain memeriksa progres saat kembali ke beranda, saat fokus, dan setiap sepuluh detik selama beranda terbuka. Tutup panel cloud agar perangkat dapat menerima pembaruan. Progres tidak diganti di tengah permainan. Tunggu status tersinkron di beranda sebelum berganti perangkat. Gunakan satu tab per perangkat.
+4. Jika jaringan putus saat bermain, progres lokal tetap tersimpan dan unggahan dicoba kembali saat online. Bila dua perangkat mengubah versi yang sama, buka menu awan pada perangkat bertanda peringatan, lalu pilih salinan yang ingin dipakai. Kedua versi tidak digabung. Satu cadangan lokal tersedia di **QR manual → Buka cadangan**.
+5. **Putuskan perangkat** menghentikan sinkronisasi lokal. Ini tidak menghapus data server atau mencabut akses pemegang tautan. Bila kunci tersebar, putuskan perangkat lalu aktifkan keluarga baru dari perangkat tepercaya dan hubungkan kembali perangkat lain. Tidak ada pemulihan kunci melalui email.
+
+Layanan [Sites](https://pulau-uwais-cloud-arpra.punya-zidan-2467.chatgpt.site) menjalankan Worker dan Cloudflare D1 terpisah dari GitHub Pages. Browser memakai kunci acak 256 bit dan AES-GCM dengan IV baru. Kunci keluarga berada di fragmen URL dan penyimpanan lokal. Permintaan membawa pengenal akses turunan. D1 menyimpan hash pengenal, versi, dan muatan terenkripsi. Perangkat yang belum mengaktifkan fitur tidak mengunggah progres. Simpanan server tidak memiliki batas waktu otomatis.
+
+Kode Worker dan migrasi SQL berada di `cloud/`. Workflow Pages hanya menerbitkan game. Perubahan Worker harus diterbitkan terpisah melalui Sites dengan binding `DB`. Jika berpindah domain, sesuaikan origin di Worker dan URL API di `src/cloud.js`. Jalankan `npm run test:mekar` di Node 24 atau lebih baru dengan preview di localhost port 5193. Tes lokal menjalankan Worker dengan SQLite dalam memori. Untuk memeriksa produksi pakai variabel `GAME_URL` yang berisi URL GitHub Pages. Tes itu membuat satu simpanan keluarga uji terpisah.
 
 ## Pulau Mutiara
 
@@ -16,7 +34,7 @@ Ketuk **Pulau Mutiara**, lalu ketuk kerang atau gerakkan Uwi dengan joystick. Ma
 2. Bandingkan ringkasan lalu ketuk **Gunakan progres ini** pada perangkat penerima. Tekan **Tutup** untuk membatalkan. Progres desa, koin, koleksi, dekorasi, XP dan status harian diganti bersama. Soal yang sedang berjalan tidak disertakan.
 3. Untuk membatalkan penggantian, buka **📲 → Buka cadangan** pada perangkat penerima. Hanya tersedia satu cadangan lokal, yang diganti saat pemulihan atau impor berikutnya.
 
-Data terkompresi berada setelah tanda pagar di tautan. Siapa pun yang menerima tautan dapat membaca dan menyalin progres, jadi bagikan secara pribadi. Tidak ada akun, penyimpanan awan, pembaruan otomatis, atau penggabungan hasil bermain bersamaan. Gunakan satu perangkat secara bergantian dan tutup tab lain sebelum menerima progres. Jika tautan lama dipakai lagi, progres lama juga dapat kembali.
+Data terkompresi berada setelah tanda pagar di tautan. Siapa pun yang menerima tautan dapat membaca dan menyalin progres, jadi bagikan secara pribadi. Mode QR manual tidak mengaktifkan cloud. Gunakan satu perangkat secara bergantian dan tutup tab lain sebelum menerima progres. Jika tautan lama dipakai lagi, progres lama juga dapat kembali.
 
 Jalankan `npm run test:mutiara` dengan server di port 5186 atau variabel `GAME_URL`. Tes menjalankan dua profil Chrome terpisah, memeriksa hadiah, XP, rotasi, memancing, impor dan pemulihan.
 
@@ -126,7 +144,7 @@ Buka [game di komputer lokal](http://localhost:5186/). Jika server sudah berjala
 
 Pada HP tegak, kamera mendekat agar karakter dan balok terlihat lebih besar. Pilihan kata terbagi dua baris pada layar sempit. Putar perangkat untuk mengubah tata letak tanpa mengulang soal.
 
-Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 158 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json, src/cerita.json, src/pelangi.json, src/lentera.json dan src/mutiara.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak meminta identitas anak.
+Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 181 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json, src/cerita.json, src/pelangi.json, src/lentera.json, src/mutiara.json dan src/mekar.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak meminta identitas anak.
 
 Untuk uji otomatis, pasang Google Chrome di komputer pengembang dan jalankan `npm test` di terminal kedua. Playwright memainkan 20 soal di empat ukuran layar, mengecek jawaban salah dan benar, progres serta navigasi. Jalankan `npm run test:adventure` untuk mencoba kedua jenjang, pilihan jalur, peta, bantuan, perubahan orientasi, simpanan lokal dan koleksi. Jalankan `npm run test:pelangi` untuk simulasi sentuh dan rotasi di Pulau Pelangi, penetasan, pembelian, perubahan tata letak, pemuatan ulang serta perolehan koin desa. Gambar tes tersimpan di `test-results/`. Dengarkan suara dan coba sentuhan pada tablet asli sebelum digunakan di kelas.
 

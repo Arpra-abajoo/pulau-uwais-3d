@@ -1,3 +1,4 @@
+import { beds, playGarden, catchNames } from "./mekar.js";
 import { ports } from "./mercusuar.js";
 import { challenge } from "./lentera.js";
 import { claim, daily, games, goals, learn, level } from "./harian.js";
@@ -45,6 +46,8 @@ export function pelangi({
     delayedVoice,
     pick,
     fromSea,
+    deep = false,
+    line = null,
     albumBack,
     focus,
     persisted = true;
@@ -88,6 +91,7 @@ export function pelangi({
         act(b.dataset.do, b);
       }
     };
+    deep = false;
     fromSea = false;
     selected = null;
     notice = "";
@@ -97,17 +101,23 @@ export function pelangi({
   function shell(body) {
     main.className = "rainbow " + mode;
     const back =
-      mode in reefs || mode === "harian" || (mode === "fishing" && fromSea)
-        ? "mutiara"
-        : ["mutiara", "island", "sail", "lentera"].includes(mode)
+      mode in beds || mode === "album24" || (mode === "fishing" && deep)
+        ? "mekar"
+        : mode === "mekar"
           ? "home"
-          : mode === "edit"
-            ? "room"
-            : mode === "album"
-              ? albumBack
-              : mode in ports || ["nightmap", "festival"].includes(mode)
-                ? "lentera"
-                : "island";
+          : mode in reefs ||
+              mode === "harian" ||
+              (mode === "fishing" && fromSea)
+            ? "mutiara"
+            : ["mutiara", "island", "sail", "lentera"].includes(mode)
+              ? "home"
+              : mode === "edit"
+                ? "room"
+                : mode === "album"
+                  ? albumBack
+                  : mode in ports || ["nightmap", "festival"].includes(mode)
+                    ? "lentera"
+                    : "island";
     main.innerHTML = `<header>${btn(back, back === "home" ? "🏠" : "←")}<b>🪙 ${data.coins}</b>${btn("repeat", "↻")}</header>${body}${persisted ? "" : '<small class="saveWarn">Simpanan hanya di tab ini</small>'}`;
     main
       .querySelector("header button")
@@ -124,8 +134,81 @@ export function pelangi({
     if (next === "album") albumBack = mode === "nest" ? "nest" : "lentera";
     if (next === "fishing" && mode !== "fishing")
       fromSea = ["mutiara", "harian"].includes(mode);
+    if (next === "fishing" && mode !== "fishing")
+      deep = mode === "mekar" || mode === "album24";
     mode = next;
     world.show(mode, data, progress.wear);
+    if (mode === "mekar") {
+      speak(data.blooms.length === 3 ? "pesta" : "mekar");
+      const pins = Object.entries(beds)
+        .map(
+          ([id, [, , icon, name]]) =>
+            '<button data-pin="' +
+            id +
+            '" data-do="walk-' +
+            id +
+            '">' +
+            icon +
+            "<small>" +
+            (data.blooms.includes(id) ? "✓" : "") +
+            name +
+            "</small></button>",
+        )
+        .join("");
+      shell(
+        '<div class="welcome">' +
+          (data.blooms.length === 3
+            ? "🦋 Pesta kupu-kupu"
+            : "🌷 Pulau Mekar " + data.blooms.length + "/3") +
+          "</div>" +
+          pins +
+          '<div class="joystick"><i></i></div><div class="dock">' +
+          btn("fishing", "🎣 Pancing") +
+          btn("album24", "🐠 " + data.catchBook.length + "/5") +
+          "</div>",
+      );
+      stopStick = joystick(main.querySelector(".joystick"), world.direction);
+      return;
+    }
+    if (mode === "album24") {
+      speak("kail");
+      shell(
+        '<article class="market"><b>🐟 Koleksi ikan ' +
+          data.catchBook.length +
+          '/5</b><div class="stock">' +
+          catchNames
+            .map(
+              (name, i) =>
+                '<div class="species">' +
+                (data.catchBook.includes(i)
+                  ? ["🐠", "🐟", "🐠", "🐡", "🐟"][i]
+                  : "❔") +
+                "<br>" +
+                name +
+                "</div>",
+            )
+            .join("") +
+          "</div>" +
+          btn("fishing", "🎣 Pancing lagi", "turq") +
+          "</article>",
+      );
+      return;
+    }
+    if (mode in beds) {
+      speak(mode);
+      pick = playGarden(mode, {
+        shell,
+        data,
+        btn,
+        speak,
+        save,
+        chime,
+        after: (fn, ms) => {
+          delay = setTimeout(fn, ms);
+        },
+      });
+      return;
+    }
     if (mode === "mutiara") {
       speak(mode);
       const pins = Object.entries(reefs)
@@ -414,7 +497,8 @@ export function pelangi({
       { destinations: "island", shop: "shop", room: "room", island: "island" }[
         mode
       ];
-    if (mode !== "nest") say(mode === "fishing" ? "perahu" : clip);
+    if (mode !== "nest")
+      say(mode === "fishing" ? (deep ? "kail" : "perahu") : clip);
     if (mode === "sail") {
       shell(
         '<div class="welcome">⛵ Pulau Pelangi</div><footer>' +
@@ -502,12 +586,14 @@ export function pelangi({
   function ask() {
     locked = false;
     world.animate("idle");
+    line = null;
     const fishing = mode === "fishing";
     target = fishing ? vowels[round] : words[round][1];
     const options = fishing ? vowels : words.map((w) => w[1]);
     const labels = [target, options[(round + 1) % 5], options[(round + 3) % 5]];
     const offset = Math.floor(Math.random() * 3);
     labels.push(...labels.splice(0, offset));
+    if (fishing) world.shoal((round - labels.indexOf(target) + 5) % 5);
     voice = fishing ? "find" + target : "ask1" + round;
     if (round === 0)
       delayedVoice = setTimeout(() => say(voice), fishing ? 6200 : 4200);
@@ -519,7 +605,7 @@ export function pelangi({
  ${fishing ? btn("left", "◀", "oar") + btn("right", "▶", "oar") : ""}${labels.map((l, i) => `<button class="gate" data-lane="${i}" data-do="answer-${l}">${l}</button>`).join("")}`);
   }
   function answer(l, b) {
-    if (locked) return;
+    if (locked || line) return;
     clearTimeout(delayedVoice);
     if (l !== target) {
       b.animate([{ scale: "1" }, { scale: ".85" }, { scale: "1" }], {
@@ -528,8 +614,29 @@ export function pelangi({
       say(voice);
       return;
     }
+    if (mode === "fishing" && deep) {
+      line = { b, pulls: 0 };
+      world.animate("bite", +b.dataset.lane);
+      speak("gulung");
+      main.querySelector(".welcome").outerHTML = btn(
+        "pull",
+        "🎣 Gulung · 0/2",
+        "welcome turq reel",
+      );
+      return;
+    }
+    reward(b);
+  }
+  function reward(b) {
     locked = true;
-    world.animate("win", +b.dataset.lane);
+    const reeled = !!line;
+    line = null;
+    if (mode === "fishing" && !data.catchBook.includes(round))
+      data.catchBook.push(round);
+    if (reeled)
+      main.querySelector(".reel").outerHTML =
+        '<div class="welcome">🐟 ' + catchNames[round] + "!</div>";
+    world.animate(reeled ? "reel" : "win", +b.dataset.lane);
     b.classList.add("correct");
     chime([523, 659, 784]);
     data.coins += 2;
@@ -546,7 +653,7 @@ export function pelangi({
       voice = ready ? "prize" : "won2";
       say(voice);
       shell(
-        `<footer class="reward2"><strong>★★★★★　+10 🪙</strong><p>${ready ? "Telur siap menetas!" : "Hebat, Uwi!"}</p><div class="tools">${btn("repeat-game", "Ulang")}${btn(ready ? "nest" : "shop", ready ? "🥚 Buka telur" : "🛍️ Toko", "turq")}</div></footer>`,
+        `<footer class="reward2"><strong>★★★★★　+10 🪙</strong><p>${ready ? "Telur siap menetas!" : "Hebat, Uwi!"}</p><div class="tools">${mode === "fishing" && deep ? btn("album24", "🐠 Koleksi") : btn("repeat-game", "Ulang")}${btn(ready ? "nest" : "shop", ready ? "🥚 Buka telur" : "🛍️ Toko", "turq")}</div></footer>`,
       );
     }, 1150);
   }
@@ -554,6 +661,14 @@ export function pelangi({
     data.slots = data.slots.map((v) => (v === key ? null : v));
   }
   function act(id, b) {
+    if (id.startsWith("grow-")) return pick(id.slice(5), b);
+    if (id === "pull" && line) {
+      if (++line.pulls === 2) return reward(line.b);
+      b.textContent = "🎣 Gulung · 1/2";
+      world.animate("pull", +line.b.dataset.lane);
+      chime([440, 554]);
+      return;
+    }
     if (id.startsWith("pick-")) return pick(b);
     if (id === "lightup" && data.missions.length === 3) {
       data.lit = true;
@@ -612,7 +727,7 @@ export function pelangi({
     if (id.startsWith("answer-")) return answer(id.slice(7), b);
     if (id.startsWith("walk-")) {
       const dest = id.slice(5),
-        [x, z] = reefs[dest] || ports[dest] || sites[dest];
+        [x, z] = beds[dest] || reefs[dest] || ports[dest] || sites[dest];
       round = 0;
       world.go(x, z + 0.89, () => render(dest, dest));
       return;

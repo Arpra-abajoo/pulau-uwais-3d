@@ -83,6 +83,7 @@ export function load() {
 export function save(data) {
   try {
     localStorage.setItem(key, JSON.stringify(data));
+    window.dispatchEvent(new Event("uwais-save"));
     return true;
   } catch {
     return false;

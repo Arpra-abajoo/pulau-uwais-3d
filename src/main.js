@@ -1,5 +1,9 @@
 import { pelangi } from "./pelangi.js";
 import { learn } from "./harian.js";
+import { syncPanel } from "./sync.js";
+import { startCloud, cloudPanel } from "./cloud.js";
+import bloomLines from "./mekar.json";
+import "./mekar.css";
 import seaLines from "./mutiara.json";
 import "./mutiara.css";
 import { collection, storeCollection } from "./koleksi.js";
@@ -61,7 +65,8 @@ function say(key) {
         lines[key] ||
         audioIsland[key] ||
         nightLines[key] ||
-        seaLines[key],
+        seaLines[key] ||
+        bloomLines[key],
     );
     u.lang = "id-ID";
     u.voice = voice;
@@ -167,9 +172,8 @@ function shortcut(
     expansion.enter(target === "sail" ? "lentera" : "nightmap");
   };
 }
-async function openSync() {
-  const { syncPanel } = await import("./sync.js");
-  syncPanel(storySave, wallet);
+function openSync() {
+  syncPanel(storySave, wallet, cloudPanel);
 }
 function home() {
   menu("", [
@@ -183,8 +187,12 @@ function home() {
   shortcut();
   main.insertAdjacentHTML(
     "beforeend",
-    '<div class="newSea"><button class="seaGo">🦪 Pulau Mutiara</button><button class="todayGo">🎁 Harian</button><button class="linkGo" aria-label="Sinkronisasi progres">📲</button></div>',
+    '<div class="newSea"><button class="bloomGo">🌷 Mekar</button><button class="seaGo">🦪 Mutiara</button><button class="todayGo">🎁 Harian</button><button class="linkGo" aria-label="Sinkronisasi progres">☁️</button></div>',
   );
+  main.querySelector(".bloomGo").onclick = () => {
+    unlock();
+    expansion.enter("mekar");
+  };
   main.querySelector(".seaGo").onclick = () => {
     unlock();
     expansion.enter("mutiara");
@@ -194,6 +202,7 @@ function home() {
     expansion.enter("harian");
   };
   main.querySelector(".linkGo").onclick = () => openSync();
+  window.dispatchEvent(new Event("uwais-home"));
   main.querySelector(".hut").onclick = () => {
     unlock();
     story.enter("tk", true);
@@ -398,9 +407,14 @@ setup(choose)
       decorate: () => expansion.enter("room"),
     });
     home();
-    if (location.hash.startsWith("#uwais=")) openSync();
+    startCloud(storySave, wallet);
+    if (/^#(uwais|family)=/.test(location.hash)) openSync();
     window.addEventListener("hashchange", () => {
-      if (location.hash.startsWith("#uwais=")) openSync();
+      if (
+        /^#(uwais|family)=/.test(location.hash) &&
+        document.querySelector(".linkGo")
+      )
+        openSync();
     });
   })
   .catch((error) => {

@@ -4,7 +4,7 @@ import { pets, goods, missions, storeCollection } from "./koleksi.js";
 import { save, paths } from "./episode.js";
 import { normalize, games } from "./harian.js";
 const backup = "pulau-uwais.backup.v23";
-function encode(p, d) {
+export function encode(p, d) {
   const bytes = zlibSync(strToU8(JSON.stringify([23, Date.now(), p, d])));
   return btoa(String.fromCharCode(...bytes))
     .replaceAll("+", "-")
@@ -75,6 +75,8 @@ export function decode(token) {
   check(typeof q.day === "string" && /^\d{4}-\d\d-\d\d$/.test(q.day));
   const wallet = normalize({
     version: 1,
+    blooms: d.blooms,
+    catchBook: d.catchBook,
     coins: number(d.coins),
     stars: number(d.stars),
     owned,
@@ -96,9 +98,14 @@ export function decode(token) {
   });
   return [new Date(number(time, 8640000000000000)), story, wallet];
 }
-export async function syncPanel(p, d) {
+export async function syncPanel(p, d, cloudPanel) {
   if (document.querySelector("#sync23")) return;
-  const incoming = location.hash.slice(7);
+  const invite = location.hash.startsWith("#family=")
+    ? location.hash.slice(8)
+    : "";
+  const incoming = location.hash.startsWith("#uwais=")
+    ? location.hash.slice(7)
+    : "";
   history.replaceState(null, "", location.pathname + location.search);
   const dialog = document.createElement("dialog");
   dialog.id = "sync23";
@@ -154,17 +161,21 @@ export async function syncPanel(p, d) {
     }
   }
   if (incoming && preview(incoming)) return;
+  cloudPanel(dialog, invite);
+  if (invite) return;
   const url = location.origin + location.pathname + "#uwais=" + token;
   body.innerHTML =
-    '<p>Pindai lewat kamera perangkat lain atau kirim tautan baru setiap kali pindah. Hanya bagikan dengan keluarga.</p><canvas></canvas><input aria-label="Tautan progres" readonly><button id="copy23">Salin tautan</button><button id="undo23">Buka cadangan</button>';
-  get("input").value = url;
-  get("input").onclick = (e) => e.target.select();
+    '<p>QR manual · Salin progres satu kali. Bagikan hanya dalam keluarga.</p><canvas></canvas><input aria-label="Tautan progres" readonly><button id="copy23">Salin tautan</button><button id="undo23">Buka cadangan</button>';
+  const field = body.querySelector("input"),
+    qr = body.querySelector("canvas");
+  field.value = url;
+  field.onclick = (e) => e.target.select();
   get("#copy23").onclick = async () => {
     try {
       await navigator.clipboard.writeText(url);
       status.textContent = "Tautan disalin.";
     } catch {
-      get("input").select();
+      field.select();
       status.textContent = "Pilih Salin di perangkatmu.";
     }
   };
@@ -178,11 +189,11 @@ export async function syncPanel(p, d) {
     }
   };
   try {
-    await QRCode.toCanvas(get("canvas"), url, {
+    await QRCode.toCanvas(qr, url, {
       errorCorrectionLevel: "L",
       scale: 6,
     });
-    get("canvas").removeAttribute("style");
+    qr.removeAttribute("style");
   } catch {
     status.textContent = "Gunakan tautan untuk memindahkan progres.";
   }

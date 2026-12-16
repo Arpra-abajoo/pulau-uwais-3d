@@ -1,3 +1,4 @@
+export const blooms = ["bunyi", "embun", "pita"];
 export const games = ["awal", "rima", "jejak"];
 export function today(now = Date.now()) {
   return new Date(now + 7 * 3600000).toISOString().slice(0, 10);
@@ -37,6 +38,12 @@ export function normalize(d) {
       k,
       Number.isInteger(d.xp?.[k]) ? Math.max(0, Math.min(45, d.xp[k])) : 0,
     ]),
+  );
+  d.blooms = blooms.filter(
+    (k) => Array.isArray(d.blooms) && d.blooms.includes(k),
+  );
+  d.catchBook = [0, 1, 2, 3, 4].filter(
+    (i) => Array.isArray(d.catchBook) && d.catchBook.includes(i),
   );
   d.pearls = games.filter(
     (k) => Array.isArray(d.pearls) && d.pearls.includes(k),
