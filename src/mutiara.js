@@ -1,3 +1,4 @@
+import { attempt } from "./report.js";
 import { daily, learn, level } from "./harian.js";
 import { pets } from "./koleksi.js";
 const lessons = {
@@ -70,6 +71,12 @@ export function playSea(mode, { shell, data, btn, speak, save, chime, after }) {
   draw();
   return (value, b) => {
     if (busy || b.disabled) return;
+    attempt(
+      data,
+      mode === "awal" ? 0 : mode === "jejak" ? 1 : 2,
+      lessons[mode][n][step + 1],
+      value === lessons[mode][n][step + 1],
+    );
     if (value !== lessons[mode][n][step + 1]) {
       speak(mode + n);
       b.animate([{ scale: 1 }, { scale: 0.82 }, { scale: 1 }], {

@@ -174,7 +174,7 @@ try {
     );
     if (!link) {
       link = await p.locator("#sync23 input").inputValue();
-      saved = current;
+      saved = await state(); // Includes the last active seconds flushed on returning home.
       assert.deepEqual(decode(link.split("#uwais=")[1])[2], saved);
     } else {
       await p.locator("#undo23").tap();

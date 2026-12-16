@@ -75,6 +75,9 @@ export function decode(token) {
   check(typeof q.day === "string" && /^\d{4}-\d\d-\d\d$/.test(q.day));
   const wallet = normalize({
     version: 1,
+    reading: d.reading,
+    sky: d.sky,
+    letterOffset: d.letterOffset,
     blooms: d.blooms,
     catchBook: d.catchBook,
     coins: number(d.coins),

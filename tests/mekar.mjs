@@ -170,7 +170,10 @@ try {
   await waitSync(b, 20);
   assert.deepEqual((await state(b)).blooms, ["bunyi", "embun", "pita"]);
   assert.equal(new URL(b.url()).hash, "");
+  assert.deepEqual((await state(b)).reading, (await state(a)).reading);
   console.log("Pair OK");
+  await a.locator(".parents").tap();
+  const beforeReport = await a.locator(".highlights>div").last().textContent();
   await b.locator(".bloomGo").tap();
   await b.waitForSelector(".joystick");
   await b.screenshot({ path: "test-results/tablet24.jpg" });
@@ -179,6 +182,13 @@ try {
   await clean(b);
   await a.bringToFront();
   await waitSync(a, 21);
+  assert.notEqual(
+    await a.locator(".highlights>div").last().textContent(),
+    beforeReport,
+  );
+  await a.locator("#close25").tap();
+  console.log("Live dashboard OK");
+  assert.deepEqual((await state(a)).reading, (await state(b)).reading);
   console.log("Automatic sync OK");
   await a.locator(".bloomGo").tap();
   await a.context().setOffline(true);

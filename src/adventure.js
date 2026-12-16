@@ -1,3 +1,4 @@
+import { attempt, resetTry } from "./report.js";
 import { learn } from "./harian.js";
 import { storeCollection } from "./koleksi.js";
 import { joystick } from "./stick.js";
@@ -209,6 +210,7 @@ export function adventure({
   function quiz() {
     const n = progress.step;
     const [prompt, target, ...choices] = stops[n][grade];
+    if (!task) resetTry();
     task ??= { used: [], miss: 0 };
     const answer = target.split(" ");
     const expected = answer[task.used.length];
@@ -246,6 +248,12 @@ export function adventure({
   function pick(l) {
     const n = progress.step,
       answer = stops[n][grade][1].split(" ");
+    attempt(
+      wallet,
+      grade === "tk" ? (n ? 1 : 0) : n === 0 ? 2 : n === 1 ? 1 : 3,
+      answer[task.used.length],
+      l === answer[task.used.length],
+    );
     if (l !== answer[task.used.length]) {
       task.miss++;
       quiz();

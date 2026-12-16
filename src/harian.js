@@ -33,6 +33,16 @@ export function learn(d, mode) {
   if (d.pet) d.xp[d.pet] = Math.min(45, (d.xp[d.pet] || 0) + 1);
 }
 export function normalize(d) {
+  d.reading = historyRows(d.reading);
+  d.sky = ["kembar", "ketuk", "ujung"].filter(
+    (id) => Array.isArray(d.sky) && d.sky.includes(id),
+  );
+  d.letterOffset =
+    Number.isInteger(d.letterOffset) &&
+    d.letterOffset >= 0 &&
+    d.letterOffset < 26
+      ? d.letterOffset
+      : 0;
   d.xp = Object.fromEntries(
     d.friends.map((k) => [
       k,
@@ -53,4 +63,24 @@ export function normalize(d) {
     if (!Number.isSafeInteger(q[k]) || q[k] < 0) q[k] = 0;
   q.claimed = q.claimed === true;
   return d;
+}
+export function historyRows(rows, now = Date.now()) {
+  const days = {};
+  for (let i = 0; i < 14; i++) {
+    const key = today(now - i * 86400000),
+      row = rows?.[key];
+    if (
+      Array.isArray(row) &&
+      row.length === 61 &&
+      row.every(
+        (v, j) =>
+          Number.isInteger(v) &&
+          v >= 0 &&
+          v <= (j ? 65535 : 86400) &&
+          (j % 2 === 0 || v <= row[j + 1]),
+      )
+    )
+      days[key] = row;
+  }
+  return days;
 }

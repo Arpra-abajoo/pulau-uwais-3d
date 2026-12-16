@@ -1,3 +1,4 @@
+import { attempt } from "./report.js";
 import { learn } from "./harian.js";
 import { ports } from "./mercusuar.js";
 import { pets } from "./koleksi.js";
@@ -133,6 +134,7 @@ export function challenge(
       }
       a.classList.add("matched");
     } else {
+      if (spell) attempt(data, 2, goal[step], v === goal[step]);
       if (v !== goal[step]) {
         b.animate([{ scale: 1 }, { scale: 0.8 }, { scale: 1 }], {
           duration: 350,

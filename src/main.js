@@ -2,6 +2,9 @@ import { pelangi } from "./pelangi.js";
 import { learn } from "./harian.js";
 import { syncPanel } from "./sync.js";
 import { startCloud, cloudPanel } from "./cloud.js";
+import { attempt, resetTry, report, clock } from "./report.js";
+
+import skyLines from "./awan.json";
 import bloomLines from "./mekar.json";
 import "./mekar.css";
 import seaLines from "./mutiara.json";
@@ -14,6 +17,7 @@ import lines from "./cerita.json";
 import { load } from "./episode.js";
 import narration from "./narasi.json";
 import "./style.css";
+import "./report.css";
 import { setup } from "./stage.js";
 
 const main = document.querySelector("main");
@@ -66,7 +70,8 @@ function say(key) {
         audioIsland[key] ||
         nightLines[key] ||
         seaLines[key] ||
-        bloomLines[key],
+        bloomLines[key] ||
+        skyLines[key],
     );
     u.lang = "id-ID";
     u.voice = voice;
@@ -187,8 +192,17 @@ function home() {
   shortcut();
   main.insertAdjacentHTML(
     "beforeend",
-    '<div class="newSea"><button class="bloomGo">🌷 Mekar</button><button class="seaGo">🦪 Mutiara</button><button class="todayGo">🎁 Harian</button><button class="linkGo" aria-label="Sinkronisasi progres">☁️</button></div>',
+    '<button class="parents">📊 Orang tua</button><div class="newSea"><button class="skyGo">🎈 Awan</button><button class="bloomGo">🌷 Mekar</button><button class="seaGo">🦪 Mutiara</button><button class="todayGo" aria-label="Misi harian">🎁<span> Harian</span></button><button class="linkGo" aria-label="Sinkronisasi progres">☁️</button></div>',
   );
+  main.querySelector(".parents").onclick = () =>
+    report(wallet, (letter) => {
+      unlock();
+      expansion.enter("kembar", letter);
+    });
+  main.querySelector(".skyGo").onclick = () => {
+    unlock();
+    expansion.enter("awan");
+  };
   main.querySelector(".bloomGo").onclick = () => {
     unlock();
     expansion.enter("mekar");
@@ -249,6 +263,7 @@ function levels(g) {
   say("menu");
 }
 function question(mode, n) {
+  resetTry();
   let word = words[n],
     prompt,
     answer,
@@ -322,6 +337,7 @@ function choose(i) {
   const { pool, board, mode, n, word, answer } = state;
   const index = board.indexOf(null),
     l = pool[i];
+  attempt(wallet, mode, answer[index], l === answer[index]);
   if (l !== answer[index]) {
     stage.bump(i);
     return;
@@ -407,6 +423,7 @@ setup(choose)
       decorate: () => expansion.enter("room"),
     });
     home();
+    clock(wallet);
     startCloud(storySave, wallet);
     if (/^#(uwais|family)=/.test(location.hash)) openSync();
     window.addEventListener("hashchange", () => {

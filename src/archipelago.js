@@ -1,3 +1,4 @@
+import { sky, docks } from "./awan.js";
 import { garden, beds } from "./mekar.js";
 import { ports, lighthouse } from "./mercusuar.js";
 import { level } from "./harian.js";
@@ -415,6 +416,8 @@ export function archipelago(models) {
   terrain(island);
   const beach = group(scene),
     wave = pearlBeach(beach);
+  const clouds = group(scene),
+    drift = sky(clouds);
   const grove = group(scene),
     flutter = garden(grove);
   const night = group(scene),
@@ -575,13 +578,16 @@ export function archipelago(models) {
     ].includes(mode);
     beach.visible = ["mutiara", "harian", ...Object.keys(reefs)].includes(mode);
     grove.visible = ["mekar", "album24", ...Object.keys(beds)].includes(mode);
-    activeSites = grove.visible
-      ? beds
-      : beach.visible
-        ? reefs
-        : night.visible
-          ? ports
-          : sites;
+    clouds.visible = ["awan", ...Object.keys(docks)].includes(mode);
+    activeSites = clouds.visible
+      ? docks
+      : grove.visible
+        ? beds
+        : beach.visible
+          ? reefs
+          : night.visible
+            ? ports
+            : sites;
     room.visible = ["room", "nest", "edit", "album"].includes(mode);
     race.visible = mode === "racing";
     ocean.visible = ["sail", "fishing"].includes(mode);
@@ -642,7 +648,10 @@ export function archipelago(models) {
     if (mode === "fishing") {
       const hit = ray.intersectObjects(fishes, true)[0];
       if (hit) return fishes.indexOf(hit.object.parent);
-    } else if (v && ["island", "lentera", "mutiara", "mekar"].includes(mode)) {
+    } else if (
+      v &&
+      ["island", "lentera", "mutiara", "mekar", "awan"].includes(mode)
+    ) {
       const radius = Math.max(1, Math.hypot(v.x / 7.15, v.z / 5.34));
       go(v.x / radius, v.z / radius);
     }
@@ -664,7 +673,14 @@ export function archipelago(models) {
       width = 7.8,
       speed = 0;
     const pet = buddies[data.pet];
-    if (island.visible || night.visible || beach.visible || grove.visible) {
+    if (
+      island.visible ||
+      night.visible ||
+      beach.visible ||
+      grove.visible ||
+      clouds.visible
+    ) {
+      if (clouds.visible) drift(t, data);
       if (grove.visible) flutter(t, data);
       if (beach.visible) wave(t, data);
       if (night.visible) illuminate(t, data);
@@ -704,8 +720,8 @@ export function archipelago(models) {
       pos.set(xp, 0.065, zp);
       fx = T.MathUtils.damp(fx, xp * 0.78, 7, dt);
       fz = T.MathUtils.damp(fz, zp * 0.7, 7, dt);
-      x = beach.visible || grove.visible ? fx * 0.31 : fx;
-      z = beach.visible || grove.visible ? fz * 0.4 : fz;
+      x = beach.visible || grove.visible || clouds.visible ? fx * 0.31 : fx;
+      z = beach.visible || grove.visible || clouds.visible ? fz * 0.4 : fz;
       if (night.visible) {
         pitch = 0.64;
         z = fz * 0.58;
@@ -866,14 +882,15 @@ export function archipelago(models) {
       mode === "island" ||
       mode === "lentera" ||
       mode === "mutiara" ||
-      mode === "mekar"
+      mode === "mekar" ||
+      mode === "awan"
     ) {
       for (const [id, [sx, sz]] of Object.entries(activeSites)) {
         const el = document.querySelector('[data-pin="' + id + '"]');
         if (!el) continue;
         anchor(
           el,
-          beach.visible || grove.visible
+          beach.visible || grove.visible || clouds.visible
             ? new T.Vector3(sx || 2.29, 0, sz + (sx ? 1.15 : 0.3))
             : night.visible
               ? sx === 0

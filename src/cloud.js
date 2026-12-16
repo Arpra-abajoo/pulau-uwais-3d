@@ -101,6 +101,9 @@ function install(secret, remote) {
   }
   Object.assign(story, p);
   Object.assign(wallet, d);
+  document
+    .querySelector("#parent25[open]")
+    ?.dispatchEvent(new Event("uwais-report"));
   family = next;
   conflict = false;
   status("Progres diterima · versi " + family.rev);
@@ -108,7 +111,7 @@ function install(secret, remote) {
 function atHome() {
   return (
     !!document.querySelector(".linkGo") &&
-    !document.querySelector("dialog[open]")
+    !document.querySelector("dialog[open]:not(#parent25)")
   );
 }
 async function tick() {

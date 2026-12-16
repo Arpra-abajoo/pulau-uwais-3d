@@ -1,3 +1,5 @@
+import { attempt, resetTry } from "./report.js";
+import { docks, playSky } from "./awan.js";
 import { beds, playGarden, catchNames } from "./mekar.js";
 import { ports } from "./mercusuar.js";
 import { challenge } from "./lentera.js";
@@ -33,7 +35,8 @@ export function pelangi({
   say,
   replay,
 }) {
-  let world,
+  let focusLetter,
+    world,
     mode,
     round,
     target,
@@ -77,7 +80,8 @@ export function pelangi({
     stage.leave();
     home();
   }
-  function enter(next = "sail") {
+  function enter(next = "sail", letter) {
+    focusLetter = letter;
     world = stage.explore(archipelago, (e) => {
       const hit = world.pointAt(e);
       if (mode === "fishing" && hit >= 0)
@@ -101,23 +105,27 @@ export function pelangi({
   function shell(body) {
     main.className = "rainbow " + mode;
     const back =
-      mode in beds || mode === "album24" || (mode === "fishing" && deep)
-        ? "mekar"
-        : mode === "mekar"
-          ? "home"
-          : mode in reefs ||
-              mode === "harian" ||
-              (mode === "fishing" && fromSea)
-            ? "mutiara"
-            : ["mutiara", "island", "sail", "lentera"].includes(mode)
+      mode === "awan"
+        ? "home"
+        : mode in docks
+          ? "awan"
+          : mode in beds || mode === "album24" || (mode === "fishing" && deep)
+            ? "mekar"
+            : mode === "mekar"
               ? "home"
-              : mode === "edit"
-                ? "room"
-                : mode === "album"
-                  ? albumBack
-                  : mode in ports || ["nightmap", "festival"].includes(mode)
-                    ? "lentera"
-                    : "island";
+              : mode in reefs ||
+                  mode === "harian" ||
+                  (mode === "fishing" && fromSea)
+                ? "mutiara"
+                : ["mutiara", "island", "sail", "lentera"].includes(mode)
+                  ? "home"
+                  : mode === "edit"
+                    ? "room"
+                    : mode === "album"
+                      ? albumBack
+                      : mode in ports || ["nightmap", "festival"].includes(mode)
+                        ? "lentera"
+                        : "island";
     main.innerHTML = `<header>${btn(back, back === "home" ? "🏠" : "←")}<b>🪙 ${data.coins}</b>${btn("repeat", "↻")}</header>${body}${persisted ? "" : '<small class="saveWarn">Simpanan hanya di tab ini</small>'}`;
     main
       .querySelector("header button")
@@ -131,6 +139,7 @@ export function pelangi({
   }
   function render(next, clip = next) {
     clear();
+    resetTry();
     if (next === "album") albumBack = mode === "nest" ? "nest" : "lentera";
     if (next === "fishing" && mode !== "fishing")
       fromSea = ["mutiara", "harian"].includes(mode);
@@ -138,6 +147,55 @@ export function pelangi({
       deep = mode === "mekar" || mode === "album24";
     mode = next;
     world.show(mode, data, progress.wear);
+    if (mode === "awan") {
+      speak(mode);
+      const pins = Object.entries(docks)
+        .map(
+          ([id, [, , icon, name]]) =>
+            '<button data-pin="' +
+            id +
+            '" data-do="walk-' +
+            id +
+            '">' +
+            icon +
+            "<small>" +
+            (data.sky.includes(id) ? "✓" : "") +
+            name +
+            "</small></button>",
+        )
+        .join("");
+      shell(
+        '<div class="welcome">🎈 Pulau Awan ' +
+          data.sky.length +
+          "/3</div>" +
+          pins +
+          '<div class="joystick" aria-label="Joystick Uwi"><i></i></div><div class="dock">' +
+          btn("harian", "🎁 Harian") +
+          "</div>",
+      );
+      stopStick = joystick(main.querySelector(".joystick"), world.direction);
+      return;
+    }
+    if (mode in docks) {
+      speak(mode);
+      pick = playSky(
+        mode,
+        {
+          shell,
+          data,
+          btn,
+          speak,
+          save,
+          chime,
+          after: (fn, ms) => {
+            delay = setTimeout(fn, ms);
+          },
+        },
+        focusLetter,
+      );
+      focusLetter = null;
+      return;
+    }
     if (mode === "mekar") {
       speak(data.blooms.length === 3 ? "pesta" : "mekar");
       const pins = Object.entries(beds)
@@ -607,6 +665,7 @@ export function pelangi({
   function answer(l, b) {
     if (locked || line) return;
     clearTimeout(delayedVoice);
+    attempt(data, mode === "fishing" ? 0 : 1, target, l === target);
     if (l !== target) {
       b.animate([{ scale: "1" }, { scale: ".85" }, { scale: "1" }], {
         duration: 350,
@@ -661,6 +720,7 @@ export function pelangi({
     data.slots = data.slots.map((v) => (v === key ? null : v));
   }
   function act(id, b) {
+    if (id.startsWith("sky-")) return pick(id.slice(4), b);
     if (id.startsWith("grow-")) return pick(id.slice(5), b);
     if (id === "pull" && line) {
       if (++line.pulls === 2) return reward(line.b);
@@ -727,7 +787,12 @@ export function pelangi({
     if (id.startsWith("answer-")) return answer(id.slice(7), b);
     if (id.startsWith("walk-")) {
       const dest = id.slice(5),
-        [x, z] = beds[dest] || reefs[dest] || ports[dest] || sites[dest];
+        [x, z] =
+          docks[dest] ||
+          beds[dest] ||
+          reefs[dest] ||
+          ports[dest] ||
+          sites[dest];
       round = 0;
       world.go(x, z + 0.89, () => render(dest, dest));
       return;

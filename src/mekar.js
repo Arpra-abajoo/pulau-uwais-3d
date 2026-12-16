@@ -1,3 +1,4 @@
+import { attempt } from "./report.js";
 import * as T from "three";
 import { animal, group, orb, cube, shape, batch } from "./village.js";
 import { learn, blooms } from "./harian.js";
@@ -158,6 +159,12 @@ export function playGarden(
   draw();
   return (v, b) => {
     if (busy || b.disabled) return;
+    attempt(
+      data,
+      mode === "pita" ? 3 : mode === "embun" ? 0 : 2,
+      rows[mode][n][step + 1],
+      v === rows[mode][n][step + 1],
+    );
     if (v !== rows[mode][n][step + 1]) {
       b.animate([{ scale: 1 }, { scale: 0.8 }, { scale: 1 }], {
         duration: 300,

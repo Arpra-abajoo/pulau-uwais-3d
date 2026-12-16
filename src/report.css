@@ -1,0 +1,215 @@
+.parents {
+  position: absolute;
+  top: 3.5%;
+  left: calc(4% + clamp(54px, 9dvh, 80px));
+  min-height: 48px;
+  padding: 5px 12px;
+  border-radius: 22px;
+  background: #fffdf1;
+  font-size: clamp(14px, 2vw, 20px);
+}
+main .newSea .linkGo {
+  background: #3764aa;
+  color: white;
+  box-shadow: 0 5px #184578;
+}
+.newSea .skyGo {
+  background: #5c42b4;
+  color: white;
+  box-shadow: 0 5px #3a2687;
+}
+@media (max-aspect-ratio: 4/5) {
+  .parents {
+    left: 50%;
+    translate: -50% 0;
+    top: 2.5%;
+  }
+}
+@media (max-width: 620px) {
+  .newSea .todayGo span {
+    display: none;
+  }
+  .newSea button {
+    font-size: clamp(13px, 3.65vw, 17px);
+    padding-inline: 1vw;
+  }
+  main .newSea {
+    gap: 4px;
+  }
+  main .newSea button {
+    padding: 4px 1.05vw;
+    font-size: clamp(13px, 3.65vw, 17px);
+  }
+}
+@media (max-width: 360px) {
+  main .newSea .linkGo,
+  main .newSea .todayGo {
+    min-width: 41px;
+    padding: 1px;
+  }
+  main .newSea button {
+    font-size: 12px;
+  }
+}
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) {
+  .parents {
+    top: 14%;
+    left: 3%;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .parents {
+    top: 21%;
+    left: 2%;
+    font-size: 14px;
+  }
+}
+.rainbow.awan .welcome {
+  font-size: clamp(20px, 3.4dvh, 34px);
+  color: #553598;
+}
+.awan:has(.near) .welcome {
+  visibility: hidden;
+}
+.rainbow .cloudGame button {
+  font-size: clamp(38px, 7dvh, 65px);
+  min-height: 80px;
+}
+.cloudGame .seaHint {
+  font-size: clamp(33px, 7dvh, 68px);
+}
+#parent25 {
+  background: #f4f9ff;
+  color: #173850;
+  width: min(94vw, 630px);
+  border: 0;
+  border-radius: 25px;
+  padding: clamp(14px, 3vw, 27px);
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  font: 800 16px/1.4 Nunito;
+}
+#parent25::backdrop {
+  background: #10384baa;
+  backdrop-filter: blur(4px);
+}
+#parent25 header,
+.skill25,
+.highlights,
+.period,
+.letters25,
+.week25 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#parent25 header {
+  justify-content: space-between;
+}
+#parent25 small {
+  color: #466779;
+  font-size: 13px;
+}
+#parent25 h3,
+#parent25 h4 {
+  font: 800 clamp(24px, 5vw, 32px)/1.1 "Baloo 2";
+  margin: 0;
+}
+#parent25 h4 {
+  font-size: 21px;
+  margin: 19px 0 7px;
+}
+#parent25 button {
+  background: white;
+  box-shadow: 0 3px #c7dae3;
+  min-height: 46px;
+  min-width: 46px;
+  border-radius: 15px;
+  padding: 6px 11px;
+}
+#close25 {
+  font-size: 26px;
+}
+.period {
+  margin: 16px 0;
+}
+.period button,
+.highlights > div {
+  flex: 1;
+}
+#parent25 button[aria-pressed="true"] {
+  background: #006e76;
+  color: white;
+  box-shadow: 0 3px #024e55;
+}
+.highlights {
+  align-items: stretch;
+}
+.highlights > div {
+  padding: 12px;
+  border-radius: 18px;
+  background: #d7f5ed;
+  font-size: 14px;
+}
+.highlights > div + div {
+  background: #e9e3ff;
+}
+.highlights b {
+  font-size: clamp(22px, 5.6vw, 32px);
+  display: block;
+  margin: 6px 0;
+}
+#parent25 p,
+#parent25 details {
+  font-size: 14px;
+  color: #405d74;
+  margin: 10px 0;
+}
+.skill25 {
+  margin: 8px 0;
+  font-size: 15px;
+}
+.skill25 span:first-child {
+  width: 78px;
+}
+.skill25 span:last-child {
+  min-width: 60px;
+  text-align: right;
+}
+.skill25 progress {
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  accent-color: #008884;
+}
+.letters25 {
+  flex-wrap: wrap;
+}
+#parent25 .letters25 button {
+  background: #ffe4ad;
+  box-shadow: 0 3px #eab76b;
+  font-size: 14px;
+}
+.letters25 b {
+  font-size: 23px;
+  margin-right: 6px;
+}
+.week25 {
+  align-items: flex-end;
+  gap: 2px;
+  border-radius: 14px;
+  background: white;
+  padding: 12px 3px;
+  font-size: 12px;
+}
+.week25 div {
+  flex: 1;
+  text-align: center;
+}
+.week25 i {
+  display: block;
+  border-radius: 7px 7px 2px 2px;
+  margin: 4px auto;
+  width: 68%;
+  background: #7661ca;
+}
