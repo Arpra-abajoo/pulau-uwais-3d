@@ -1,3 +1,4 @@
+import { learn } from "./harian.js";
 import { ports } from "./mercusuar.js";
 import { pets } from "./koleksi.js";
 const food = ["🍎", "🥛", "🍌", "🍞"];
@@ -151,6 +152,7 @@ export function challenge(
     score++;
     data.coins += 2;
     data.stars++;
+    learn(data, mode);
     save();
     rating();
     document.querySelector("main header b").textContent = "🪙 " + data.coins;

@@ -1,6 +1,24 @@
-# Pulau Uwais 3D Adventure v2.2
+# Pulau Uwais 3D Adventure v2.3
 
 Game literasi untuk TK B dan SD kelas 1. Pilih **Petualangan** untuk mengikuti cerita atau **Mini Game** untuk bermain empat latihan lama. Tidak ada batas waktu maupun pengurangan nilai.
+
+## Pulau Mutiara
+
+Ketuk **Pulau Mutiara**, lalu ketuk kerang atau gerakkan Uwi dengan joystick. Masing-masing sesi terdiri dari lima soal. **Awal** melatih huruf pertama, **Rima** memasangkan kata berdasarkan suku kata terakhir, dan **Jejak** mengurutkan suku kata. Selesaikan ketiganya untuk mendapat tiga mutiara. Permainan bisa diulang.
+
+- **Naik perahu** membuka permainan memancing. Gunakan panah kiri dan kanan untuk menggeser perahu. Dengarkan huruf lalu ketuk ikan atau huruf yang sesuai. Joran akan menarik ikan ke perahu. Memancing di Pulau Pelangi juga menggunakan perahu.
+- **Harian** mencatat lima jawaban benar, tiga ikan dan satu sesi kerang yang selesai. Jawaban memancing juga dihitung sebagai latihan. Klaim 12 koin sekali per hari. Penghitung berganti saat aktivitas pertama setelah pukul 00.00 WIB, mengikuti jam perangkat.
+- Teman aktif mendapat 1 XP per soal benar atau misi desa yang selesai. Setiap 5 XP naik satu level, sampai level 10. Buka **Harian → Sarang** atau **Koleksi** untuk melihat level dan mengganti teman. XP setiap hewan tersimpan terpisah.
+
+### Sinkronisasi manual antarperangkat
+
+1. Buka beranda pada perangkat yang berisi progres terbaru dan ketuk **📲**. Pindai QR dengan kamera perangkat kedua atau salin tautannya. Gunakan tautan baru setiap kali berpindah.
+2. Bandingkan ringkasan lalu ketuk **Gunakan progres ini** pada perangkat penerima. Tekan **Tutup** untuk membatalkan. Progres desa, koin, koleksi, dekorasi, XP dan status harian diganti bersama. Soal yang sedang berjalan tidak disertakan.
+3. Untuk membatalkan penggantian, buka **📲 → Buka cadangan** pada perangkat penerima. Hanya tersedia satu cadangan lokal, yang diganti saat pemulihan atau impor berikutnya.
+
+Data terkompresi berada setelah tanda pagar di tautan. Siapa pun yang menerima tautan dapat membaca dan menyalin progres, jadi bagikan secara pribadi. Tidak ada akun, penyimpanan awan, pembaruan otomatis, atau penggabungan hasil bermain bersamaan. Gunakan satu perangkat secara bergantian dan tutup tab lain sebelum menerima progres. Jika tautan lama dipakai lagi, progres lama juga dapat kembali.
+
+Jalankan `npm run test:mutiara` dengan server di port 5186 atau variabel `GAME_URL`. Tes menjalankan dua profil Chrome terpisah, memeriksa hadiah, XP, rotasi, memancing, impor dan pemulihan.
 
 ## Pulau Lentera
 
@@ -108,7 +126,7 @@ Buka [game di komputer lokal](http://localhost:5186/). Jika server sudah berjala
 
 Pada HP tegak, kamera mendekat agar karakter dan balok terlihat lebih besar. Pilihan kata terbagi dua baris pada layar sempit. Putar perangkat untuk mengubah tata letak tanpa mengulang soal.
 
-Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 135 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json, src/cerita.json, src/pelangi.json dan src/lentera.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak meminta identitas anak.
+Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 158 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json, src/cerita.json, src/pelangi.json, src/lentera.json dan src/mutiara.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak meminta identitas anak.
 
 Untuk uji otomatis, pasang Google Chrome di komputer pengembang dan jalankan `npm test` di terminal kedua. Playwright memainkan 20 soal di empat ukuran layar, mengecek jawaban salah dan benar, progres serta navigasi. Jalankan `npm run test:adventure` untuk mencoba kedua jenjang, pilihan jalur, peta, bantuan, perubahan orientasi, simpanan lokal dan koleksi. Jalankan `npm run test:pelangi` untuk simulasi sentuh dan rotasi di Pulau Pelangi, penetasan, pembelian, perubahan tata letak, pemuatan ulang serta perolehan koin desa. Gambar tes tersimpan di `test-results/`. Dengarkan suara dan coba sentuhan pada tablet asli sebelum digunakan di kelas.
 

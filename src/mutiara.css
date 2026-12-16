@@ -1,0 +1,143 @@
+.newSea {
+  position: absolute;
+  bottom: 19%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
+}
+.newSea button,
+#sync23 button {
+  background: #ffdc74;
+  box-shadow: 0 5px #d78a3f;
+  border-radius: 18px;
+  min-height: 48px;
+  min-width: 48px;
+  font-size: clamp(15px, 2.6dvh, 23px);
+  padding: 5px 12px;
+}
+.newSea .seaGo,
+#sync23 #accept23 {
+  background: #006e75;
+  color: white;
+  box-shadow: 0 5px #004e56;
+}
+.newSea .linkGo {
+  background: white;
+  box-shadow: 0 5px #b0cfe7;
+}
+@media (max-aspect-ratio: 4/5) {
+  .newSea {
+    bottom: 26.6%;
+    gap: 2vw;
+  }
+  .newSea button {
+    font-size: clamp(14px, 4.1vw, 23px);
+    padding: 4px 2vw;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .newSea {
+    bottom: 23%;
+    gap: 6px;
+  }
+}
+#sync23 {
+  font: 800 17px Nunito;
+  color: #17385a;
+  text-align: center;
+  border: 4px solid white;
+  border-radius: 26px;
+  width: min(94vw, 490px);
+  background: #fffae9;
+  max-height: 94dvh;
+}
+#sync23 h2 {
+  position: static;
+  transform: none;
+  white-space: normal;
+  padding: 0;
+  font-size: 24px;
+  box-shadow: none;
+}
+#sync23::backdrop {
+  background: #15385199;
+}
+#sync23 canvas {
+  width: min(100%, 330px);
+  height: auto;
+  position: static;
+}
+#sync23 button {
+  margin: 6px;
+  font-size: 16px;
+}
+#sync23 h2,
+#sync23 p {
+  margin: 8px 0;
+}
+#sync23 input {
+  display: block;
+  width: 100%;
+  user-select: text;
+  border-radius: 10px;
+  border: 2px solid #278b92;
+  padding: 9px;
+  font-size: 16px;
+}
+.rainbow .oar {
+  position: absolute;
+  bottom: 4%;
+  left: 5%;
+  background: #ffdc74;
+  box-shadow: 0 5px #c57c2e;
+  font-size: 24px;
+}
+.rainbow .oar[data-do="right"] {
+  left: auto;
+  right: 5%;
+}
+.rainbow.mutiara:has(.near) .welcome {
+  visibility: hidden;
+}
+.rainbow.mutiara .welcome {
+  font-size: clamp(21px, 3.5dvh, 32px);
+}
+.rainbow .tasks > button:not(.turq) {
+  display: block;
+  width: 100%;
+  margin: 10px auto;
+  background: #ffe097;
+}
+.rainbow .tasks > button.owned,
+.lagoon .owned {
+  background: #a7ebc8;
+}
+.seaHint {
+  font: 800 clamp(26px, 5dvh, 43px) "Baloo 2";
+  margin: 8px auto;
+}
+.seaHint span {
+  border-radius: 10px;
+  padding: 2px;
+}
+.rainbow .lagoon .stock button {
+  min-height: clamp(58px, 11dvh, 95px);
+  font-size: clamp(16px, 4.5vw, 32px);
+}
+.rainbow .nest strong {
+  font-size: 1em;
+}
+@media (max-height: 540px) {
+  .rainbow .tasks p {
+    margin: 2px;
+  }
+  .rainbow .tasks > button:not(.turq) {
+    margin: 6px auto;
+    min-height: 44px;
+  }
+  .rainbow .lagoon .stock button {
+    font-size: 22px;
+  }
+}

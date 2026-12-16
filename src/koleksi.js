@@ -1,3 +1,4 @@
+import { normalize } from "./harian.js";
 export const goods = {
   lantern: ["🏮", "Lentera", Infinity],
   plant: ["🪴", "Tanaman", 4],
@@ -45,7 +46,7 @@ export function collection(old) {
     else if (i >= 0) layout[id] = [(i - 1) * 2, -0.49, 0];
   }
   d.layout = layout;
-  return d;
+  return normalize(d);
 }
 const key = "pulau-uwais.koleksi.v1";
 function loadBase(old) {

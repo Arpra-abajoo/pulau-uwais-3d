@@ -1,3 +1,4 @@
+import { learn } from "./harian.js";
 import { storeCollection } from "./koleksi.js";
 import { joystick } from "./stick.js";
 import { stops, paths, save } from "./episode.js";
@@ -266,6 +267,7 @@ export function adventure({
     task = null;
     progress.step++;
     wallet.coins += 4;
+    learn(wallet, "desa");
     storeCollection(wallet);
     if (n === 3) world.roll();
     if (n === 2) {

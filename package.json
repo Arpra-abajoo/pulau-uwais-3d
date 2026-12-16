@@ -9,11 +9,14 @@
     "test": "node tests/play.mjs",
     "test:adventure": "node tests/adventure.mjs",
     "test:pelangi": "node tests/pelangi.mjs",
-    "test:lentera": "node tests/lentera.mjs"
+    "test:lentera": "node tests/lentera.mjs",
+    "test:mutiara": "node tests/mutiara.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.1",
     "@fontsource/nunito": "^5.3.1",
+    "fflate": "^0.8.4",
+    "qrcode": "^1.5.4",
     "three": "^0.187.0"
   },
   "devDependencies": {

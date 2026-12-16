@@ -1,4 +1,5 @@
 import { ports, lighthouse } from "./mercusuar.js";
+import { level } from "./harian.js";
 import * as T from "three";
 import { animal, group, shape, orb, cube, batch } from "./village.js";
 import { pets, goods } from "./koleksi.js";
@@ -68,6 +69,79 @@ function sea(parent) {
       0.042,
     );
   return { ripples, surface };
+}
+export const reefs = {
+  awal: [-3.35, 1.25, "🐮", "Awal"],
+  rima: [3.35, 1.25, "🎶", "Rima"],
+  jejak: [0, -2.55, "👣", "Jejak"],
+};
+function pearlBeach(root) {
+  const p = new T.Group();
+  sea(p);
+  disc(p, 0x8dffff, 0, -0.38, 0, 9, 0.09, 7.7);
+  disc(p, 0xea9774, 0, -0.23, 0, 8.6, 0.43, 7.25);
+  disc(p, 0xffdd94, 0, -0.11, 0, 8.35, 0.24, 7);
+  for (let i = 0; i < 36; i++) {
+    const a = (i * Math.PI) / 18,
+      x = 7.4 * Math.sin(a),
+      z = 6 * Math.cos(a);
+    orb(p, 0xffba85, x, 0.08, z, 0.66, 0.15, 0.58);
+    if (i === 0) continue;
+    if (i % 5 === 0) palm(p, x, z, 0.84);
+    else
+      for (let k = -1; k <= 1; k++)
+        orb(
+          p,
+          [0xfa697e, 0x1baea7, 0x9e73e8][i % 3],
+          x + k * 0.26,
+          0.34,
+          z,
+          0.16,
+          k ? 0.36 : 0.68,
+          0.16,
+        ).rotation.z = -k * 0.47;
+  }
+  for (let i = 0; i < 10; i++)
+    cube(p, i % 2 ? wood : 0xcd7846, 0, 0.09, 3 + i * 0.52, 1.88, 0.16, 0.49);
+  for (const x of [-0.88, 0.88])
+    for (const z of [3, 5, 7]) disc(p, wood, x, 0.32, z, 0.13, 0.72);
+  const pearls = [];
+  for (const [id, [x, z]] of Object.entries(reefs)) {
+    const c = { awal: 0xff5894, rima: 0x8356ce, jejak: 0x149dae }[id];
+    for (let i = 1; i < 5; i++)
+      disc(p, light, (x * i) / 5, 0.027, (z * i) / 5, 0.22, 0.025, 0.16);
+    disc(p, c, x, 0.17, z, 1.26, 0.31);
+    disc(p, 0xffede4, x, 0.35, z, 1.16, 0.1);
+    for (let k = -3; k <= 3; k++) {
+      const a = k * 0.36;
+      orb(
+        p,
+        c,
+        x + Math.sin(a) * 0.65,
+        1 + Math.cos(a) * 0.4,
+        z - 0.52,
+        0.39,
+        1.02,
+        0.2,
+      ).rotation.z = -a;
+      orb(
+        p,
+        light,
+        x + Math.sin(a) * 1.52,
+        1 + Math.cos(a) * 1.25,
+        z - 0.31,
+        0.085,
+      );
+    }
+    pearls.push([id, orb(root, 0xfff8df, x, 0.95, z, 0.54)]);
+  }
+  batch(p, root);
+  return (t, d) => {
+    for (const [id, o] of pearls) {
+      o.position.y = 1 + 0.12 * Math.sin(t * 3 + o.position.x);
+      o.scale.setScalar(d.pearls.includes(id) ? 0.68 : 0.42);
+    }
+  };
 }
 function terrain(root) {
   const p = new T.Group();
@@ -338,6 +412,8 @@ export function archipelago(models) {
     room = group(scene),
     race = group(scene);
   terrain(island);
+  const beach = group(scene),
+    wave = pearlBeach(beach);
   const night = group(scene),
     illuminate = lighthouse(night);
   let activeSites = sites;
@@ -391,7 +467,14 @@ export function archipelago(models) {
   const ribbon = group(boat);
   for (let i = 0; i < 3; i++)
     orb(ribbon, light, -1.4 - i * 0.45, -0.29, 0.21, 0.39, 0.08, 0.25);
-  const hook = disc(ocean, light, 0, 0, 0, 0.025, 11);
+  const hook = disc(ocean, ink, 0, 0, 0, 0.018, 1);
+  const rod = disc(boat, wood, 1.47, 1.72, 0.54, 0.05, 2.03);
+  rod.rotation.z = -0.84;
+  const tip = orb(boat, red, 2.22, 2.4, 0.54, 0.099);
+  let steer = 0;
+  function row(sign) {
+    steer = T.MathUtils.clamp(steer + sign, -1, 1);
+  }
   const hero = animal(scene, "Uwi");
   const hat = models.getObjectByName("topi").clone();
   hero.head.add(hat);
@@ -455,13 +538,18 @@ export function archipelago(models) {
       "spell",
       "festival",
     ].includes(mode);
-    activeSites = night.visible ? ports : sites;
+    beach.visible = ["mutiara", "harian", ...Object.keys(reefs)].includes(mode);
+    activeSites = beach.visible ? reefs : night.visible ? ports : sites;
     room.visible = ["room", "nest", "edit", "album"].includes(mode);
     race.visible = mode === "racing";
     ocean.visible = ["sail", "fishing"].includes(mode);
-    coast.visible = boat.visible = mode === "sail";
+    coast.visible = mode === "sail";
+    boat.visible = ocean.visible;
+    rod.visible = tip.visible = mode === "fishing";
+    steer = 0;
+    boat.scale.setScalar(mode === "fishing" ? 0.74 : 1);
     coral.visible = mode === "fishing";
-    hero.root.visible = mode !== "edit" && !race.visible && mode !== "fishing";
+    hero.root.visible = mode !== "edit" && !race.visible;
     hat.visible = !!wear;
     egg.visible = mode === "nest" && !data.pet;
     for (const [id, o] of Object.entries(furniture)) {
@@ -474,7 +562,13 @@ export function archipelago(models) {
     }
     pos.set(xp, 0.065, zp);
     hero.root.scale.setScalar(
-      mode === "room" ? 0.59 : mode === "sail" ? 0.7 : 0.84,
+      mode === "room"
+        ? 0.59
+        : mode === "fishing"
+          ? 0.53
+          : mode === "sail"
+            ? 0.7
+            : 0.84,
     );
     for (const [id, o] of Object.entries(buddies)) {
       o.visible = id === data.pet && hero.root.visible && mode !== "sail";
@@ -506,7 +600,7 @@ export function archipelago(models) {
     if (mode === "fishing") {
       const hit = ray.intersectObjects(fishes, true)[0];
       if (hit) return fishes.indexOf(hit.object.parent);
-    } else if (v && ["island", "lentera"].includes(mode)) {
+    } else if (v && ["island", "lentera", "mutiara"].includes(mode)) {
       const radius = Math.max(1, Math.hypot(v.x / 7.15, v.z / 5.34));
       go(v.x / radius, v.z / radius);
     }
@@ -528,7 +622,8 @@ export function archipelago(models) {
       width = 7.8,
       speed = 0;
     const pet = buddies[data.pet];
-    if (island.visible || night.visible) {
+    if (island.visible || night.visible || beach.visible) {
+      if (beach.visible) wave(t, data);
       if (night.visible) illuminate(t, data);
       pitch = 0.84;
       height = 10.8;
@@ -566,8 +661,8 @@ export function archipelago(models) {
       pos.set(xp, 0.065, zp);
       fx = T.MathUtils.damp(fx, xp * 0.78, 7, dt);
       fz = T.MathUtils.damp(fz, zp * 0.7, 7, dt);
-      x = fx;
-      z = fz;
+      x = beach.visible ? fx * 0.31 : fx;
+      z = beach.visible ? fz * 0.4 : fz;
       if (night.visible) {
         pitch = 0.64;
         z = fz * 0.58;
@@ -584,12 +679,12 @@ export function archipelago(models) {
       }
       hero.root.rotation.y = speed ? Math.atan2(dx, dz) : 0.12;
       if (pet) {
-        pet.scale.setScalar(0.43);
+        pet.scale.setScalar(0.43 + 0.012 * (level(data) - 1));
         pet.position.x = T.MathUtils.damp(pet.position.x, xp - 0.9, 5, dt);
         pet.position.z = T.MathUtils.damp(pet.position.z, zp + 0.5, 5, dt);
         pet.position.y = 0.051 + Math.abs(Math.sin(t * 10)) * 0.2 * speed;
       }
-    } else if (boat.visible) {
+    } else if (mode === "sail") {
       pitch = 0.22;
       width = 6.3;
       boat.position.set(
@@ -660,8 +755,25 @@ export function archipelago(models) {
       water.position.x = 0.4 * Math.sin(t);
       pitch = 0.58;
       width = 7.5;
-      height = 7.2;
+      height = 10.5;
       y = 0.65;
+      const span = Math.max(height, (width * innerHeight) / innerWidth);
+      boat.position.set(
+        T.MathUtils.damp(boat.position.x, steer * 1.62, 6, dt),
+        0.07 * Math.sin(t * 3),
+        -0.16 * span,
+      );
+      boat.rotation.z = 0.038 * Math.sin(t * 3);
+      pos.set(boat.position.x + 0.29, boat.position.y + 0.55, boat.position.z);
+      hero.root.rotation.y = 0.27;
+      if (pet) {
+        pet.position.set(
+          boat.position.x - 0.25,
+          boat.position.y + 0.51,
+          boat.position.z + 0.31,
+        );
+        pet.scale.setScalar(0.26);
+      }
     }
     hero.body.position.y =
       0.027 * Math.sin(t * 3) + speed * 0.082 * Math.abs(Math.sin(t * 13));
@@ -707,17 +819,19 @@ export function archipelago(models) {
             .clone()
             .add(new T.Vector3(0, 0.64, 0)),
         );
-    if (mode === "island" || mode === "lentera") {
+    if (mode === "island" || mode === "lentera" || mode === "mutiara") {
       for (const [id, [sx, sz]] of Object.entries(activeSites)) {
         const el = document.querySelector('[data-pin="' + id + '"]');
         if (!el) continue;
         anchor(
           el,
-          night.visible
-            ? sx === 0
-              ? new T.Vector3(2.52, 1.3, sz)
-              : new T.Vector3(sx, 0, sz + 2.45)
-            : new T.Vector3(sx, 1.24, sz),
+          beach.visible
+            ? new T.Vector3(sx || 2.29, 0, sz + (sx ? 1.15 : 0.3))
+            : night.visible
+              ? sx === 0
+                ? new T.Vector3(2.52, 1.3, sz)
+                : new T.Vector3(sx, 0, sz + 2.45)
+              : new T.Vector3(sx, 1.24, sz),
         );
         const px = (parseFloat(el.style.left) * innerWidth) / 100,
           py = (parseFloat(el.style.top) * innerHeight) / 100;
@@ -753,16 +867,31 @@ export function archipelago(models) {
     fishes.forEach((f, i) => {
       f.visible = mode === "fishing";
       if (!f.visible) return;
-      const lift = answer === i ? Math.min(1, age) * h * 0.68 : 0;
+      const lift = answer === i ? T.MathUtils.smoothstep(age, 0.23, 1) : 0;
       f.position.set(
         (i - 1) * w * 0.28 + 0.29 * Math.sin(t * 1.32 + i),
-        0.12 + lift,
-        ((i === 1 ? 0.145 : -0.068) * h) / Math.sin(pitch) +
+        0.12,
+        ((i === 1 ? 0.298 : 0.16) * h) / Math.sin(pitch) +
           0.32 * Math.cos(t * 2 + i),
       );
       f.rotation.y = 0.24 * Math.sin(t + i);
       f.scale.setScalar(Math.min(1.48, w / 7.3));
-      if (answer === i) hook.position.copy(f.position).y += 5.6;
+      if (answer === i) {
+        const end = tip.getWorldPosition(new T.Vector3());
+        f.position.lerp(end, lift * 0.92);
+        f.scale.multiplyScalar(1 - 0.56 * lift);
+        const vec = f.position
+          .clone()
+          .sub(end)
+          .multiplyScalar(Math.min(1, age * 5));
+        hook.position.copy(end).addScaledVector(vec, 0.5);
+        hook.scale.y = vec.length();
+        if (hook.scale.y)
+          hook.quaternion.setFromUnitVectors(
+            new T.Vector3(0, 1, 0),
+            vec.normalize(),
+          );
+      }
       anchor(
         document.querySelector('[data-lane="' + i + '"]'),
         f.position
@@ -792,5 +921,5 @@ export function archipelago(models) {
     ];
     moveItem(id);
   }
-  return { dragItem, show, frame, go, direction, pointAt, animate };
+  return { row, dragItem, show, frame, go, direction, pointAt, animate };
 }

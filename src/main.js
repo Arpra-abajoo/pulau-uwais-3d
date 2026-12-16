@@ -1,5 +1,8 @@
 import { pelangi } from "./pelangi.js";
-import { collection } from "./koleksi.js";
+import { learn } from "./harian.js";
+import seaLines from "./mutiara.json";
+import "./mutiara.css";
+import { collection, storeCollection } from "./koleksi.js";
 import nightLines from "./lentera.json";
 import audioIsland from "./pelangi.json";
 import { adventure } from "./adventure.js";
@@ -23,6 +26,7 @@ const icon = (on = true) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="${on ? "M15 8q4 4 0 8 M18 5q7 7 0 14" : "M16 9l6 6m0-6l-6 6"}" stroke="#20749e" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;
 const back =
   '<button class="round" id="back" aria-label="Kembali"><svg class="icon" viewBox="0 0 24 24"><path d="M11 3L1 12l10 9v-6h11V9H11Z"/></svg></button>';
+let wallet, storySave;
 let muted = false,
   audio,
   current = "",
@@ -53,7 +57,11 @@ function say(key) {
       .find((v) => /^id(?:[-_]|$)/i.test(v.lang));
     if (!voice) return;
     const u = new SpeechSynthesisUtterance(
-      narration[key] || lines[key] || audioIsland[key] || nightLines[key],
+      narration[key] ||
+        lines[key] ||
+        audioIsland[key] ||
+        nightLines[key] ||
+        seaLines[key],
     );
     u.lang = "id-ID";
     u.voice = voice;
@@ -159,6 +167,10 @@ function shortcut(
     expansion.enter(target === "sail" ? "lentera" : "nightmap");
   };
 }
+async function openSync() {
+  const { syncPanel } = await import("./sync.js");
+  syncPanel(storySave, wallet);
+}
 function home() {
   menu("", [
     ["🧭", "Petualangan", "Desa Uwais", () => classes(true)],
@@ -169,6 +181,19 @@ function home() {
     '<button class="round hut" aria-label="Rumah Uwi">🏡</button>',
   );
   shortcut();
+  main.insertAdjacentHTML(
+    "beforeend",
+    '<div class="newSea"><button class="seaGo">🦪 Pulau Mutiara</button><button class="todayGo">🎁 Harian</button><button class="linkGo" aria-label="Sinkronisasi progres">📲</button></div>',
+  );
+  main.querySelector(".seaGo").onclick = () => {
+    unlock();
+    expansion.enter("mutiara");
+  };
+  main.querySelector(".todayGo").onclick = () => {
+    unlock();
+    expansion.enter("harian");
+  };
+  main.querySelector(".linkGo").onclick = () => openSync();
   main.querySelector(".hut").onclick = () => {
     unlock();
     story.enter("tk", true);
@@ -301,6 +326,8 @@ function choose(i) {
     return;
   }
   state.won = true;
+  learn(wallet, "latihan");
+  storeCollection(wallet);
   pool.fill(null);
   stage.win();
   draw();
@@ -348,6 +375,8 @@ setup(choose)
     stage = s;
     const progress = load();
     const data = collection(progress);
+    wallet = data;
+    storySave = progress;
     const shared = {
       main,
       stage,
@@ -369,6 +398,10 @@ setup(choose)
       decorate: () => expansion.enter("room"),
     });
     home();
+    if (location.hash.startsWith("#uwais=")) openSync();
+    window.addEventListener("hashchange", () => {
+      if (location.hash.startsWith("#uwais=")) openSync();
+    });
   })
   .catch((error) => {
     console.error(error);
