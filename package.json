@@ -12,7 +12,8 @@
     "test:lentera": "node tests/lentera.mjs",
     "test:mutiara": "node tests/mutiara.mjs",
     "test:mekar": "node tests/mekar.mjs",
-    "test:awan": "node tests/clock.mjs && node tests/awan.mjs"
+    "test:awan": "node tests/clock.mjs && node tests/awan.mjs",
+    "test:family": "node tests/family.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.1",

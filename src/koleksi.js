@@ -1,3 +1,4 @@
+import { vault } from "./profiles.js";
 import { normalize } from "./harian.js";
 export const goods = {
   lantern: ["🏮", "Lentera", Infinity],
@@ -52,7 +53,7 @@ const key = "pulau-uwais.koleksi.v1";
 function loadBase(old) {
   let d;
   try {
-    d = JSON.parse(globalThis.window?.localStorage.getItem(key) ?? "null");
+    d = JSON.parse(vault.getItem(key) ?? "null");
   } catch {}
   const valid = (k) => Object.hasOwn(goods, k);
   if (
@@ -81,7 +82,7 @@ function loadBase(old) {
 }
 export function storeCollection(d) {
   try {
-    localStorage.setItem(key, JSON.stringify(d));
+    vault.setItem(key, JSON.stringify(d));
     window.dispatchEvent(new Event("uwais-save"));
     return true;
   } catch {

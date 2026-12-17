@@ -33,6 +33,13 @@ export function learn(d, mode) {
   if (d.pet) d.xp[d.pet] = Math.min(45, (d.xp[d.pet] || 0) + 1);
 }
 export function normalize(d) {
+  d.tackle = Object.fromEntries(
+    ["boat", "rod"].map((k) => [
+      k,
+      [1, 2].includes(d.tackle?.[k]) ? d.tackle[k] : 0,
+    ]),
+  );
+  d.rare = [0, 1, 2].filter((n) => Array.isArray(d.rare) && d.rare.includes(n));
   d.reading = historyRows(d.reading);
   d.sky = ["kembar", "ketuk", "ujung"].filter(
     (id) => Array.isArray(d.sky) && d.sky.includes(id),

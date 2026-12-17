@@ -1,3 +1,7 @@
+import { active, guard, limits } from "./profiles.js";
+import { today } from "./harian.js";
+import { coach } from "./coach.js";
+import voiceLines from "./voice26.json";
 import { pelangi } from "./pelangi.js";
 import { learn } from "./harian.js";
 import { syncPanel } from "./sync.js";
@@ -18,6 +22,7 @@ import { load } from "./episode.js";
 import narration from "./narasi.json";
 import "./style.css";
 import "./report.css";
+import "./family.css";
 import { setup } from "./stage.js";
 
 const main = document.querySelector("main");
@@ -71,7 +76,8 @@ function say(key) {
         nightLines[key] ||
         seaLines[key] ||
         bloomLines[key] ||
-        skyLines[key],
+        skyLines[key] ||
+        voiceLines[key],
     );
     u.lang = "id-ID";
     u.voice = voice;
@@ -178,7 +184,7 @@ function shortcut(
   };
 }
 function openSync() {
-  syncPanel(storySave, wallet, cloudPanel);
+  guard(() => syncPanel(storySave, wallet, cloudPanel));
 }
 function home() {
   menu("", [
@@ -194,11 +200,15 @@ function home() {
     "beforeend",
     '<button class="parents">📊 Orang tua</button><div class="newSea"><button class="skyGo">🎈 Awan</button><button class="bloomGo">🌷 Mekar</button><button class="seaGo">🦪 Mutiara</button><button class="todayGo" aria-label="Misi harian">🎁<span> Harian</span></button><button class="linkGo" aria-label="Sinkronisasi progres">☁️</button></div>',
   );
+  main.querySelector(".parents").textContent =
+    "📊 " + active.name + " · Orang tua";
   main.querySelector(".parents").onclick = () =>
-    report(wallet, (letter) => {
-      unlock();
-      expansion.enter("kembar", letter);
-    });
+    guard(() =>
+      report(wallet, (letter) => {
+        unlock();
+        expansion.enter("kembar", letter);
+      }),
+    );
   main.querySelector(".skyGo").onclick = () => {
     unlock();
     expansion.enter("awan");
@@ -245,7 +255,26 @@ function classes(trip) {
     }),
     home,
   );
-  if (!trip) shortcut("Pulau Pelangi", "Pancing & balap", "destinations");
+  if (!trip) {
+    shortcut("Pulau Pelangi", "Pancing & balap", "destinations");
+    main.insertAdjacentHTML(
+      "beforeend",
+      '<div class="modes26"><button id="smart26">✨ Latihan pintar</button><button id="voice26">🎙️ Baca nyaring</button></div>',
+    );
+    for (const id of ["smart26", "voice26"])
+      main.querySelector("#" + id).onclick = () => {
+        unlock();
+        say("");
+        coach({
+          main,
+          data: wallet,
+          say,
+          chime,
+          voice: id === "voice26",
+          exit: () => classes(false),
+        });
+      };
+  }
   say("pilih");
 }
 function levels(g) {
@@ -374,7 +403,7 @@ function choose(i) {
     () => {
       if (n < 4) return question(mode, n + 1);
       menu(
-        "Hebat, Uwais!",
+        "Hebat, kamu berhasil!",
         [
           ["↻", "Main Lagi", "5 soal", () => question(mode, 0)],
           ["⌂", "Beranda", "Pilih kelas", home],
@@ -424,6 +453,7 @@ setup(choose)
     });
     home();
     clock(wallet);
+    limits(wallet, today);
     startCloud(storySave, wallet);
     if (/^#(uwais|family)=/.test(location.hash)) openSync();
     window.addEventListener("hashchange", () => {

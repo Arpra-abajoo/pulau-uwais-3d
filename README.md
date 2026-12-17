@@ -1,6 +1,17 @@
-# Pulau Uwais 3D Adventure v2.5
+# Pulau Uwais 3D Adventure v2.6
 
-Game literasi untuk TK B dan SD kelas 1. Pilih **Petualangan** untuk mengikuti cerita atau **Mini Game** untuk bermain empat latihan lama. Tidak ada batas waktu maupun pengurangan nilai.
+Game literasi untuk TK B dan SD kelas 1. Pilih **Petualangan** untuk mengikuti cerita atau **Mini Game** untuk membuka empat latihan dasar, Latihan pintar dan Baca nyaring.
+
+## Panduan keluarga v2.6
+
+1. Buka **Orang tua → Profil dan kontrol**. Progres v2.5 tetap berada di profil pertama. Ubah nama panggilannya atau pilih **Tambah dan buka** untuk membuat profil kosong dengan progres, koleksi dan laporan tersendiri.
+2. Atur batas menit aktif per anak (0 tanpa batas, berganti hari pukul 00.00 WIB). PIN opsional empat angka berlaku untuk laporan, pengaturan dan cloud semua anak di browser ini. Setelah lima kesalahan, tunggu 30 detik. PIN merupakan pengaman antarmuka. Menghapus data situs juga menghapus pengaturan dan progres lokal.
+3. Untuk dua perangkat, buat profil yang sesuai di keduanya. Pasangkan satu kunci cloud berbeda untuk setiap anak. Atur lagi PIN, batas waktu dan izin mikrofon di masing-masing browser. Hindari bermain serentak pada simpanan yang sama.
+4. Di **Mini Game → Latihan pintar**, lima soal menyesuaikan riwayat tujuh hari. Latihan memprioritaskan kategori dengan ketepatan di bawah 80% dari minimal dua percobaan dan huruf yang pernah keliru. Dua jawaban langsung benar menaikkan tingkat. Setelah anak memperbaiki jawaban keliru, soal berikutnya lebih mudah.
+5. **Baca nyaring** memakai tombol gambar dan kata secara bawaan. Untuk latihan lisan di HTTPS atau localhost, aktifkan izin mikrofon di pengaturan orang tua. Ketuk **Mulai bicara** dan izinkan mikrofon browser. Pengenal bahasa Indonesia mencocokkan kata, tanpa menilai kualitas pelafalan. Jawaban lisan tidak dihitung dalam persentase ketepatan. Jika layanan tidak tersedia, gunakan tombol. Browser dapat mengirim suara ke penyedia pengenalan. Game tidak menyimpan audio atau transkrip.
+6. Di Pulau Mekar ketuk **🔧 Upgrade**. Perahu dan joran masing-masing membutuhkan 10 koin untuk level 2 dan 18 lagi untuk level 3. Naikkan keduanya ke level 2 untuk Pari Bulan, lanjutkan perahu ke level 3 untuk Koi Pelangi, lalu maksimalkan joran untuk Naga Laut. Tiap tangkapan langka memberi bonus 5 koin.
+
+Jalankan `npm run test:family` dengan GAME_URL mengarah ke server game. Pengujian Playwright menggunakan simulasi sentuh HP dan tablet serta respons pengenalan suara tiruan.
 
 ## Laporan orang tua
 
@@ -9,7 +20,7 @@ Ketuk **Orang tua** di beranda. Pilih **Hari ini** atau **7 hari terakhir**. Lap
 - **Perkembangan membaca** menunjukkan jumlah pilihan pertama yang tepat dibandingkan langkah latihan yang dijawab. Jika anak salah dua kali lalu berhasil pada huruf A, laporan mencatat satu langkah yang keliru. Menyusun kata atau kalimat bisa mencakup beberapa langkah. Permainan memori dan pesanan makanan tidak masuk skor membaca.
 - **Huruf untuk dilatih** mengurutkan huruf sasaran berdasarkan jumlah kesalahan, kemudian proporsi kesalahan. Ketuk huruf untuk memulai sesi Kembar dengan huruf tersebut. Kesalahan menjawab satu kata utuh tidak dibebankan ke semua hurufnya.
 - **Waktu aktif** merupakan estimasi selama anak bermain atau menjelajah. Menu utama, laporan, dan tab tersembunyi tidak dihitung. Penghitungan berhenti setelah 60 detik tanpa interaksi dan berlanjut saat ada input. Grafik menampilkan tujuh hari berdasarkan WIB.
-- Data agregat per hari mencakup 14 hari terakhir dalam satu simpanan bersama. Laporan tidak memisahkan anak yang bermain pada profil sama. Tombol Orang tua dapat dibuka tanpa PIN. Saat cloud keluarga aktif, dashboard yang terbuka ikut menerima pembaruan otomatis sekitar setiap 10 detik. Jangan membagikan tautan keluarga ke orang lain.
+- Data agregat per hari mencakup 14 hari terakhir per profil. Pilih profil anak sebelum mulai bermain. Saat cloud keluarga aktif, dashboard yang terbuka ikut menerima pembaruan otomatis sekitar setiap 10 detik. Jangan membagikan tautan keluarga ke orang lain.
 
 ## Pulau Awan
 
@@ -159,7 +170,7 @@ Buka [game di komputer lokal](http://localhost:5186/). Jika server sudah berjala
 
 Pada HP tegak, kamera mendekat agar karakter dan balok terlihat lebih besar. Pilihan kata terbagi dua baris pada layar sempit. Putar perangkat untuk mengubah tata letak tanpa mengulang soal.
 
-Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 222 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json, src/cerita.json, src/pelangi.json, src/lentera.json, src/mutiara.json, src/mekar.json dan src/awan.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Game tidak meminta akses mikrofon dan tidak meminta identitas anak.
+Ketuk balok atau gunakan tombol angka 1–5 sesuai posisi awal. Panah kiri atau Escape kembali ke menu sebelumnya. Ikon pengeras suara di samping soal mengulang instruksi. Tombol kanan atas mengaktifkan dan mematikan audio. Narasi menggunakan 246 klip MP3 sintetis bahasa Indonesia yang dibuat dengan Google Translate TTS. Teksnya ada di src/narasi.json, src/cerita.json, src/pelangi.json, src/lentera.json, src/mutiara.json, src/mekar.json, src/awan.json dan src/voice26.json. Jika mengubah teks, ganti juga MP3 dengan nama yang sesuai di public/audio. Game mengambil audio dari situs ini tanpa mengirim teks ke layanan suara eksternal. Jika MP3 gagal diputar, game mencoba suara Indonesia dari Web Speech API. Efek nada memakai Web Audio. Mikrofon hanya dipakai untuk latihan lisan atas pilihan keluarga.
 
 Untuk uji otomatis, pasang Google Chrome di komputer pengembang dan jalankan `npm test` di terminal kedua. Playwright memainkan 20 soal di empat ukuran layar, mengecek jawaban salah dan benar, progres serta navigasi. Jalankan `npm run test:adventure` untuk mencoba kedua jenjang, pilihan jalur, peta, bantuan, perubahan orientasi, simpanan lokal dan koleksi. Jalankan `npm run test:pelangi` untuk simulasi sentuh dan rotasi di Pulau Pelangi, penetasan, pembelian, perubahan tata letak, pemuatan ulang serta perolehan koin desa. Gambar tes tersimpan di `test-results/`. Dengarkan suara dan coba sentuhan pada tablet asli sebelum digunakan di kelas.
 

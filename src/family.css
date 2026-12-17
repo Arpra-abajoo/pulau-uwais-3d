@@ -1,0 +1,202 @@
+.rainbow footer button.pier26:not(.turq) {
+  background: #6240b4;
+  color: white;
+  box-shadow: 0 4px #49347d;
+}
+.parents {
+  max-width: min(55vw, 230px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.family26,
+.coach26 {
+  border: 4px solid white;
+  background: #fffaf0;
+  color: #163855;
+  border-radius: 26px;
+  max-height: 92dvh;
+  overflow: auto;
+  width: min(94vw, 520px);
+  padding: 16px;
+  box-shadow: 0 6px #e6b55c;
+  overscroll-behavior: contain;
+}
+.family26::backdrop {
+  background: #163855aa;
+  backdrop-filter: blur(4px);
+}
+.family26 header,
+.coach26 header,
+.kids26,
+.modes26,
+.choices26 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+}
+.family26 button,
+.coach26 button,
+.modes26 button {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 8px 13px;
+  border-radius: 17px;
+  box-shadow: 0 4px #db9634;
+  background: #ffdd84;
+  font-size: 17px;
+}
+.family26 header b,
+.coach26 header b {
+  font-size: 24px;
+}
+.family26 form {
+  border-top: 2px solid #f4dca2;
+  display: grid;
+  gap: 11px;
+  margin: 16px 0;
+  padding-top: 14px;
+}
+.family26 label {
+  display: block;
+}
+.family26 input:not([type="checkbox"]) {
+  display: block;
+  background: white;
+  border: 2px solid #6eb8b8;
+  font: inherit;
+  user-select: text;
+  width: 100%;
+  border-radius: 12px;
+  padding: 9px;
+  margin-top: 5px;
+}
+.family26 input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+  accent-color: #04736e;
+}
+.family26 small,
+.family26 p {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.family26 [role="status"] {
+  position: sticky;
+  bottom: 0;
+  background: #fffaf0;
+  color: #a13820;
+  margin: 0;
+}
+.kids26 {
+  margin-top: 12px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.kids26 button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.family26 .primary26,
+.kids26 button:disabled,
+.coach26 .right26,
+#mic26,
+.modes26 button:first-child,
+#parent25 #control26 {
+  background: #007571;
+  box-shadow: 0 4px #004847;
+  color: white;
+}
+#parent25 #control26 {
+  margin: 12px 0;
+}
+.modes26,
+.coach26 {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 20%;
+}
+.coach26 {
+  bottom: 50%;
+  translate: -50% 50%;
+  pointer-events: auto;
+  font-size: 20px;
+}
+.coach26 strong {
+  display: block;
+  font-size: clamp(23px, 4dvh, 32px);
+}
+.rate26 {
+  color: #d88908;
+  font-size: 32px;
+  margin: 12px auto;
+}
+.hint26 {
+  font: 800 clamp(32px, 6dvh, 54px)/1.2 "Baloo 2";
+  margin: 18px auto;
+}
+.choices26[hidden] {
+  display: none;
+}
+.choices26 button {
+  padding: 4px;
+  flex: 1;
+  font-size: clamp(20px, 5.6vw, 32px);
+  min-height: 68px;
+}
+.choices26 button:disabled {
+  opacity: 0.5;
+}
+.coach26 p {
+  font-size: 17px;
+  margin: 14px 0 2px;
+}
+.rainbow .tackle26 .tools button small {
+  display: block;
+  margin-top: 5px;
+}
+.rainbow .tackle26 .tools button {
+  font-size: clamp(15px, 3.85vw, 21px);
+}
+.tackle26 .species {
+  font-size: 16px;
+}
+.rainbow.mekar .dock {
+  max-width: 52%;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+@media (max-aspect-ratio: 4/5) {
+  .modes26 {
+    bottom: 27%;
+    width: 94%;
+    justify-content: center;
+  }
+  .modes26 button {
+    font-size: clamp(14px, 3.85vw, 20px);
+    padding: 5px 8px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .modes26 {
+    bottom: 24%;
+  }
+  .modes26 button {
+    white-space: nowrap;
+  }
+  .coach26 {
+    padding: 8px 14px;
+    width: min(75vw, 520px);
+  }
+  .hint26,
+  .rate26 {
+    margin: 4px auto;
+  }
+  .choices26 button {
+    min-height: 50px;
+    font-size: 23px;
+  }
+}

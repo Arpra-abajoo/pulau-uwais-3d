@@ -1,3 +1,4 @@
+import { vault } from "./profiles.js";
 import QRCode from "qrcode";
 import { encode, decode } from "./sync.js";
 const api = "https://pulau-uwais-cloud-arpra.punya-zidan-2467.chatgpt.site/v1";
@@ -14,7 +15,7 @@ let family,
   conflict = false,
   note = "",
   timer;
-const storage = () => localStorage.setItem(config, JSON.stringify(family));
+const storage = () => vault.setItem(config, JSON.stringify(family));
 function status(message) {
   note = message;
   const label = document.querySelector("#cloudNote");
@@ -87,16 +88,14 @@ async function request(secret, revision, token) {
 function install(secret, remote) {
   const [, p, d] = remote.data;
   const old = [story, wallet];
-  localStorage.setItem(backup, encode(...old));
+  vault.setItem(backup, encode(...old));
   const next = { secret, rev: remote.rev, dirty: false };
   try {
-    localStorage.setItem(stateKeys[0], JSON.stringify(p));
-    localStorage.setItem(stateKeys[1], JSON.stringify(d));
-    localStorage.setItem(config, JSON.stringify(next));
+    vault.setItem(stateKeys[0], JSON.stringify(p));
+    vault.setItem(stateKeys[1], JSON.stringify(d));
+    vault.setItem(config, JSON.stringify(next));
   } catch (e) {
-    old.forEach((v, i) =>
-      localStorage.setItem(stateKeys[i], JSON.stringify(v)),
-    );
+    old.forEach((v, i) => vault.setItem(stateKeys[i], JSON.stringify(v)));
     throw e;
   }
   Object.assign(story, p);
@@ -157,7 +156,7 @@ export function startCloud(p, d) {
   story = p;
   wallet = d;
   try {
-    family = JSON.parse(localStorage.getItem(config));
+    family = JSON.parse(vault.getItem(config));
   } catch {}
   window.addEventListener("uwais-save", () => {
     if (!family) return;
@@ -230,7 +229,7 @@ export function cloudPanel(dialog, invite) {
       });
       if (!invite)
         button("keep24", "Gunakan perangkat ini", async () => {
-          localStorage.setItem(backup, encode(remote.data[1], remote.data[2]));
+          vault.setItem(backup, encode(remote.data[1], remote.data[2]));
           family.rev = remote.rev;
           family.dirty = true;
           storage();
@@ -277,7 +276,7 @@ export function cloudPanel(dialog, invite) {
     });
     button("stop24", "Putuskan perangkat", () => {
       family = null;
-      localStorage.removeItem(config);
+      vault.removeItem(config);
       conflict = false;
       status("Cloud belum aktif");
       dialog.close();

@@ -485,13 +485,34 @@ export function archipelago(models) {
     orb(ocean, light, 0, 0, 0, 0.082),
   );
   const float = orb(ocean, red, 0, 0, 0, 0.16);
+  const fins = fishes.map((f) => {
+    const g = group(f);
+    for (const s of [-1, 1]) {
+      orb(g, 0xffc029, s * 0.25, 0.55, 0, 0.11, 0.31, 0.11).rotation.z =
+        -s * 0.49;
+      orb(g, 0xfffe97, s * 0.39, 0.83, 0, 0.095);
+    }
+    orb(g, 0xffc029, 0, 0.65, 0, 0.13, 0.4, 0.13);
+    return g;
+  });
+  const rails = group(boat),
+    crest = group(boat);
+  for (const s of [-1, 1]) {
+    orb(rails, 0x136cc2, s * 1.51, 0.22, 0.58, 0.49, 0.28, 0.27);
+    orb(crest, 0xffce24, s * 1.48, 0.48, 0.59, 0.24);
+  }
+  const reel = disc(boat, 0x1173ac, 1.11, 1.42, 0.59, 0.23, 0.16);
+  reel.rotation.x = 1.57;
+  const gem = orb(boat, 0xffdd14, 1.11, 1.42, 0.72, 0.13);
   let species = 0;
-  function shoal(n) {
+  function shoal(n, rare = -1, lane = -1) {
     species = n;
     fishes.forEach((f, i) => {
-      const color = [0xff6036, 0xffcd12, 0x13b79e, 0x998aff, 0xff9600][
-        (i + n) % 5
-      ];
+      const special = rare >= 0 && lane === i;
+      fins[i].visible = special;
+      const color = special
+        ? [0x7642ff, 0xff31aa, 0x00acc4][rare]
+        : [0xff6036, 0xffcd12, 0x13b79e, 0x998aff, 0xff9600][(i + n) % 5];
       for (const k of [0, 1, 4]) {
         const part = f.children[k];
         if (!part.userData.dyed) {
@@ -577,7 +598,12 @@ export function archipelago(models) {
       "festival",
     ].includes(mode);
     beach.visible = ["mutiara", "harian", ...Object.keys(reefs)].includes(mode);
-    grove.visible = ["mekar", "album24", ...Object.keys(beds)].includes(mode);
+    grove.visible = [
+      "mekar",
+      "album24",
+      "dock26",
+      ...Object.keys(beds),
+    ].includes(mode);
     clouds.visible = ["awan", ...Object.keys(docks)].includes(mode);
     activeSites = clouds.visible
       ? docks
@@ -593,6 +619,10 @@ export function archipelago(models) {
     ocean.visible = ["sail", "fishing"].includes(mode);
     coast.visible = mode === "sail";
     boat.visible = ocean.visible;
+    rails.visible = data.tackle.boat >= 1;
+    crest.visible = data.tackle.boat === 2;
+    reel.visible = mode === "fishing" && data.tackle.rod >= 1;
+    gem.visible = mode === "fishing" && data.tackle.rod === 2;
     rod.visible = tip.visible = mode === "fishing";
     steer = 0;
     boat.scale.setScalar(mode === "fishing" ? 0.74 : 1);
@@ -818,7 +848,12 @@ export function archipelago(models) {
       y = 0.65;
       const span = Math.max(height, (width * innerHeight) / innerWidth);
       boat.position.set(
-        T.MathUtils.damp(boat.position.x, steer * 1.62, 6, dt),
+        T.MathUtils.damp(
+          boat.position.x,
+          steer * 1.62,
+          6 + data.tackle.boat * 5,
+          dt,
+        ),
         0.07 * Math.sin(t * 3),
         -0.16 * span,
       );
@@ -949,7 +984,7 @@ export function archipelago(models) {
           0.32 * Math.cos(t * 2 + i),
       );
       f.rotation.y = 0.24 * Math.sin(t + i);
-      f.scale.setScalar(Math.min(1.48, w / 7.3));
+      f.scale.setScalar(Math.min(1.48, w / 7.3) * (1 + data.tackle.rod * 0.06));
       if ((species + i) % 5 === 3) f.scale.y *= 1.4;
       if (answer === i) {
         const end = tip.getWorldPosition(new T.Vector3());

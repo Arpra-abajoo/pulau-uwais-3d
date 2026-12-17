@@ -1,3 +1,4 @@
+import { vault } from "./profiles.js";
 export const stops = [
   {
     x: 0,
@@ -58,7 +59,7 @@ export function fresh() {
 }
 export function load() {
   try {
-    const data = JSON.parse(localStorage.getItem(key));
+    const data = JSON.parse(vault.getItem(key));
     if (
       data?.version === 1 &&
       ["tk", "sd"].every((k) => {
@@ -82,7 +83,7 @@ export function load() {
 }
 export function save(data) {
   try {
-    localStorage.setItem(key, JSON.stringify(data));
+    vault.setItem(key, JSON.stringify(data));
     window.dispatchEvent(new Event("uwais-save"));
     return true;
   } catch {

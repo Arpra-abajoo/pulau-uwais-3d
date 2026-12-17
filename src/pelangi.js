@@ -1,3 +1,4 @@
+import { rareFish, rareNames, upgrade, workshop } from "./tackle.js";
 import { attempt, resetTry } from "./report.js";
 import { docks, playSky } from "./awan.js";
 import { beds, playGarden, catchNames } from "./mekar.js";
@@ -49,6 +50,8 @@ export function pelangi({
     delayedVoice,
     pick,
     fromSea,
+    rare = -1,
+    bonus = 0,
     deep = false,
     line = null,
     albumBack,
@@ -109,7 +112,10 @@ export function pelangi({
         ? "home"
         : mode in docks
           ? "awan"
-          : mode in beds || mode === "album24" || (mode === "fishing" && deep)
+          : mode in beds ||
+              mode === "album24" ||
+              mode === "dock26" ||
+              (mode === "fishing" && deep)
             ? "mekar"
             : mode === "mekar"
               ? "home"
@@ -144,7 +150,7 @@ export function pelangi({
     if (next === "fishing" && mode !== "fishing")
       fromSea = ["mutiara", "harian"].includes(mode);
     if (next === "fishing" && mode !== "fishing")
-      deep = mode === "mekar" || mode === "album24";
+      deep = mode === "mekar" || mode === "album24" || mode === "dock26";
     mode = next;
     world.show(mode, data, progress.wear);
     if (mode === "awan") {
@@ -223,9 +229,15 @@ export function pelangi({
           '<div class="joystick"><i></i></div><div class="dock">' +
           btn("fishing", "🎣 Pancing") +
           btn("album24", "🐠 " + data.catchBook.length + "/5") +
+          btn("dock26", "🔧 Upgrade", "pier26") +
           "</div>",
       );
       stopStick = joystick(main.querySelector(".joystick"), world.direction);
+      return;
+    }
+    if (mode === "dock26") {
+      shell(workshop(data, btn, notice));
+      speak("kail");
       return;
     }
     if (mode === "album24") {
@@ -247,6 +259,7 @@ export function pelangi({
             )
             .join("") +
           "</div>" +
+          btn("dock26", "🔧 Upgrade") +
           btn("fishing", "🎣 Pancing lagi", "turq") +
           "</article>",
       );
@@ -651,13 +664,20 @@ export function pelangi({
     const labels = [target, options[(round + 1) % 5], options[(round + 3) % 5]];
     const offset = Math.floor(Math.random() * 3);
     labels.push(...labels.splice(0, offset));
-    if (fishing) world.shoal((round - labels.indexOf(target) + 5) % 5);
+    if (!round) bonus = 0;
+    rare = fishing && deep ? rareFish(data, round) : -1;
+    if (fishing)
+      world.shoal(
+        (round - labels.indexOf(target) + 5) % 5,
+        rare,
+        labels.indexOf(target),
+      );
     voice = fishing ? "find" + target : "ask1" + round;
     if (round === 0)
       delayedVoice = setTimeout(() => say(voice), fishing ? 6200 : 4200);
     else say(voice);
     const clue = fishing
-      ? "Pancing huruf " + target
+      ? (rare >= 0 ? "⭐ Ikan langka · " : "Pancing huruf ") + target
       : words[round][0] + " … " + words[round][2];
     shell(`<div class="welcome">${clue}</div><div class="rounds">${"★".repeat(round) + "☆".repeat(5 - round)}</div>
  ${fishing ? btn("left", "◀", "oar") + btn("right", "▶", "oar") : ""}${labels.map((l, i) => `<button class="gate" data-lane="${i}" data-do="answer-${l}">${l}</button>`).join("")}`);
@@ -679,7 +699,7 @@ export function pelangi({
       speak("gulung");
       main.querySelector(".welcome").outerHTML = btn(
         "pull",
-        "🎣 Gulung · 0/2",
+        data.tackle.rod === 2 ? "🎣 Gulung · 0/1" : "🎣 Gulung · 0/2",
         "welcome turq reel",
       );
       return;
@@ -690,11 +710,18 @@ export function pelangi({
     locked = true;
     const reeled = !!line;
     line = null;
-    if (mode === "fishing" && !data.catchBook.includes(round))
+    if (rare >= 0) {
+      if (!data.rare.includes(rare)) data.rare.push(rare);
+      bonus += 5;
+      data.coins += 5;
+      speak("langka26");
+    } else if (mode === "fishing" && !data.catchBook.includes(round))
       data.catchBook.push(round);
     if (reeled)
       main.querySelector(".reel").outerHTML =
-        '<div class="welcome">🐟 ' + catchNames[round] + "!</div>";
+        '<div class="welcome">🐟 ' +
+        (rare >= 0 ? rareNames[rare] + " +5 🪙" : catchNames[round]) +
+        "!</div>";
     world.animate(reeled ? "reel" : "win", +b.dataset.lane);
     b.classList.add("correct");
     chime([523, 659, 784]);
@@ -712,7 +739,7 @@ export function pelangi({
       voice = ready ? "prize" : "won2";
       say(voice);
       shell(
-        `<footer class="reward2"><strong>★★★★★　+10 🪙</strong><p>${ready ? "Telur siap menetas!" : "Hebat, Uwi!"}</p><div class="tools">${mode === "fishing" && deep ? btn("album24", "🐠 Koleksi") : btn("repeat-game", "Ulang")}${btn(ready ? "nest" : "shop", ready ? "🥚 Buka telur" : "🛍️ Toko", "turq")}</div></footer>`,
+        `<footer class="reward2"><strong>★★★★★　+${10 + bonus} 🪙</strong><p>${ready ? "Telur siap menetas!" : "Hebat, Uwi!"}</p><div class="tools">${mode === "fishing" && deep ? btn("album24", "🐠 Koleksi") : btn("repeat-game", "Ulang")}${btn(ready ? "nest" : "shop", ready ? "🥚 Buka telur" : "🛍️ Toko", "turq")}</div></footer>`,
       );
     }, 1150);
   }
@@ -722,8 +749,23 @@ export function pelangi({
   function act(id, b) {
     if (id.startsWith("sky-")) return pick(id.slice(4), b);
     if (id.startsWith("grow-")) return pick(id.slice(5), b);
+    if (id.startsWith("upgrade-")) {
+      const key = id.slice(8);
+      const ok = upgrade(data, key);
+      notice = ok
+        ? "Berhasil naik level!"
+        : data.tackle[key] === 2
+          ? "Sudah maksimal"
+          : "Koin belum cukup";
+      if (ok) {
+        save();
+        chime([554, 659, 880]);
+      }
+      return render("dock26", "");
+    }
     if (id === "pull" && line) {
-      if (++line.pulls === 2) return reward(line.b);
+      if (++line.pulls === (data.tackle.rod === 2 ? 1 : 2))
+        return reward(line.b);
       b.textContent = "🎣 Gulung · 1/2";
       world.animate("pull", +line.b.dataset.lane);
       chime([440, 554]);

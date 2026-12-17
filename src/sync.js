@@ -1,3 +1,4 @@
+import { vault, active as currentKid } from "./profiles.js";
 import QRCode from "qrcode";
 import { zlibSync, unzlibSync, strToU8, strFromU8 } from "fflate";
 import { pets, goods, missions, storeCollection } from "./koleksi.js";
@@ -78,6 +79,8 @@ export function decode(token) {
     reading: d.reading,
     sky: d.sky,
     letterOffset: d.letterOffset,
+    tackle: d.tackle,
+    rare: d.rare,
     blooms: d.blooms,
     catchBook: d.catchBook,
     coins: number(d.coins),
@@ -114,6 +117,7 @@ export async function syncPanel(p, d, cloudPanel) {
   dialog.id = "sync23";
   dialog.innerHTML =
     '<button id="close23">Tutup ×</button><h2>Sinkronkan progres</h2><section></section><p role="status"></p>';
+  dialog.querySelector("h2").textContent = "Cloud · " + currentKid.name;
   document.body.append(dialog);
   const get = (s) => dialog.querySelector(s),
     body = get("section"),
@@ -145,7 +149,7 @@ export async function syncPanel(p, d, cloudPanel) {
         '</p><p>Ganti semua progres di sini? Progres lama dicadangkan satu kali. Data tidak digabung.</p><button id="accept23">Gunakan progres ini</button>';
       get("#accept23").onclick = () => {
         try {
-          localStorage.setItem(backup, token);
+          vault.setItem(backup, token);
           if (!save(s) || !storeCollection(w)) {
             save(p);
             storeCollection(d);
@@ -184,7 +188,7 @@ export async function syncPanel(p, d, cloudPanel) {
   };
   get("#undo23").onclick = () => {
     try {
-      const old = localStorage.getItem(backup);
+      const old = vault.getItem(backup);
       if (old) preview(old);
       else status.textContent = "Belum ada cadangan.";
     } catch {

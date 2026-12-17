@@ -1,3 +1,4 @@
+import { active, settings } from "./profiles.js";
 import { today, historyRows } from "./harian.js";
 import { storeCollection } from "./koleksi.js";
 
@@ -70,6 +71,7 @@ export function clock(d) {
   window.addEventListener("pointermove", (e) => {
     if (e.buttons) active();
   });
+  window.addEventListener("uwais-stop", () => sample(true));
   window.addEventListener("pagehide", () => sample(true));
   document.addEventListener("visibilitychange", () => sample(true));
   window.addEventListener("uwais-home", () => {
@@ -130,7 +132,7 @@ export function report(d, practice) {
     });
     const peak = Math.max(1, ...days.map((x) => x[1]));
     panel.innerHTML = `<header><div><small>PULAU UWAIS · WIB</small><h3>Laporan orang tua</h3></div><button aria-label="Tutup laporan" id="close25">×</button></header>
- <div class="period">${[1, 7].map((n) => '<button data-days="' + n + '" aria-pressed="' + (n === count) + '">' + (n === 1 ? "Hari ini" : "7 hari terakhir") + "</button>").join("")}</div>
+ <button id="control26">⚙ Profil dan kontrol</button><div id="who26"></div><div class="period">${[1, 7].map((n) => '<button data-days="' + n + '" aria-pressed="' + (n === count) + '">' + (n === 1 ? "Hari ini" : "7 hari terakhir") + "</button>").join("")}</div>
  <div class="highlights"><div>Waktu aktif<b id="elapsed25">${duration(cur.seconds)}</b></div><div>Pilihan pertama<b id="score25">${percent(cur)}</b>${cur.right} dari ${cur.total} tepat</div></div>
  <p>${prev.total ? "Ketepatan " + (count === 1 ? "kemarin" : "7 hari sebelumnya") + " " + percent(prev) + " dari " + prev.total + " pilihan." : "Belum ada data pembanding untuk periode sebelumnya."}</p>
  <h4>Perkembangan membaca</h4>
@@ -139,7 +141,12 @@ export function report(d, practice) {
  ${cur.letters.length ? '<p>Ketuk huruf untuk berlatih. Angka menunjukkan pilihan pertama yang keliru.</p><div class="letters25">' + cur.letters.map((x) => '<button data-letter="' + x.letter + '"><b>' + x.letter + "</b> " + x.wrong + " dari " + x.total + "</button>").join("") + "</div>" : "<p>Belum ada kekeliruan huruf yang tercatat. Coba latihan Kembar di Pulau Awan.</p>"}
  <h4>Waktu aktif · 7 hari terakhir</h4><div class="week25">${days.map(([date, s]) => '<div title="' + duration(s) + '"><small>' + (s >= 60 ? Math.floor(s / 60) + "m" : s + "d") + '</small><i style="height:' + Math.max(2, (s / peak) * 64) + 'px"></i>' + date.slice(8) + "/" + date.slice(5, 7) + "</div>").join("")}</div>
  <p>m = menit, d = detik. Waktu berhenti di menu, saat tab tersembunyi, atau setelah 60 detik tanpa interaksi.</p>
- <details><summary>Cara membaca laporan</summary><p>Satu langkah dinilai dari pilihan pertamanya. Percobaan ulang, permainan memori, dan pesanan makanan tidak dinilai. Huruf yang dicatat adalah huruf yang diminta. Data sejak v2.5 mencakup semua pemain dalam satu simpanan selama 14 hari.</p></details>`;
+ <details><summary>Cara membaca laporan</summary><p>Satu langkah dinilai dari pilihan pertamanya. Percobaan ulang, permainan memori, dan pesanan makanan tidak dinilai. Huruf yang dicatat adalah huruf yang diminta. Data sejak v2.5 mencakup profil ini selama 14 hari.</p></details>`;
+    panel.querySelector("#control26").onclick = settings;
+    panel.querySelector("#who26").textContent =
+      active.name +
+      " · " +
+      (active.limit ? active.limit + " menit per hari" : "Tanpa batas waktu");
     panel.querySelector("#close25").onclick = () => panel.close();
     panel
       .querySelectorAll("[data-days]")
