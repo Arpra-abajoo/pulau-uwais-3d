@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'id.pulauuwais.game'
+    compileSdk 35
+    defaultConfig { applicationId 'id.pulauuwais.game'; minSdk 24; targetSdk 35; versionCode 1; versionName '2.9' }
+}
