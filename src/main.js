@@ -460,6 +460,11 @@ setup(choose)
     clock(wallet);
     limits(wallet, today);
     startCloud(storySave, wallet);
+    if (
+      /^#duo=[a-f0-9]{64}$/.test(location.hash) &&
+      !document.querySelector("#rest26")
+    )
+      expansion.enter("duo");
     if (/^#(uwais|family)=/.test(location.hash)) openSync();
     window.addEventListener("hashchange", () => {
       if (

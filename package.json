@@ -13,6 +13,7 @@
     "test:mutiara": "node tests/mutiara.mjs",
     "test:mekar": "node tests/mekar.mjs",
     "test:awan": "node tests/clock.mjs && node tests/awan.mjs",
+    "test:karya": "node tests/karya.mjs",
     "test:karang": "node tests/karang.mjs",
     "test:family": "node tests/family.mjs"
   },

@@ -1,3 +1,4 @@
+import { scenery } from "./karya.js";
 import { bays } from "./karang.js";
 import { sky, docks } from "./awan.js";
 import { garden, beds } from "./mekar.js";
@@ -417,6 +418,7 @@ export function archipelago(models) {
   terrain(island);
   const beach = group(scene),
     wave = pearlBeach(beach);
+  const district = scenery(scene);
   const atoll = group(scene),
     rug = group(room),
     lights = group(room);
@@ -563,7 +565,7 @@ export function archipelago(models) {
       const special = rare >= 0 && lane === i;
       fins[i].visible = special;
       const color = special
-        ? [0x7642ff, 0xff31aa, 0x00acc4][rare]
+        ? [0x7642ff, 0xff31aa, 0x00acc4, 0xffcc00][rare]
         : [0xff6036, 0xffcd12, 0x13b79e, 0x998aff, 0xff9600][(i + n) % 5];
       for (const k of [0, 1, 4]) {
         const part = f.children[k];
@@ -640,6 +642,7 @@ export function archipelago(models) {
     dest = null;
     moveX = moveZ = 0;
     island.visible = ["island", "shop", "destinations"].includes(mode);
+    district.show(mode, data);
     const before = activeSites;
     night.visible = [
       "lentera",
@@ -663,17 +666,19 @@ export function archipelago(models) {
     atoll.visible = ["karang", "club", "tank", ...Object.keys(bays)].includes(
       mode,
     );
-    activeSites = atoll.visible
+    activeSites = district.land.visible
       ? bays
-      : clouds.visible
-        ? docks
-        : grove.visible
-          ? beds
-          : beach.visible
-            ? reefs
-            : night.visible
-              ? ports
-              : sites;
+      : atoll.visible
+        ? bays
+        : clouds.visible
+          ? docks
+          : grove.visible
+            ? beds
+            : beach.visible
+              ? reefs
+              : night.visible
+                ? ports
+                : sites;
     room.visible = ["room", "nest", "edit", "album"].includes(mode);
     race.visible = mode === "racing";
     ocean.visible = ["sail", "fishing"].includes(mode);
@@ -687,7 +692,8 @@ export function archipelago(models) {
     steer = 0;
     boat.scale.setScalar(mode === "fishing" ? 0.74 : 1);
     coral.visible = mode === "fishing";
-    hero.root.visible = mode !== "edit" && !race.visible;
+    hero.root.visible =
+      !district.sea.visible && mode !== "edit" && !race.visible;
     hat.visible = !!wear;
     egg.visible = mode === "nest" && !data.pet;
     for (const [id, o] of Object.entries(furniture)) {
@@ -731,6 +737,7 @@ export function archipelago(models) {
       ),
       camera,
     );
+    if (district.sea.visible) return district.pick(ray);
     const v = ray.ray.intersectPlane(
       new T.Plane(new T.Vector3(0, 1, 0), 0),
       new T.Vector3(),
@@ -740,7 +747,15 @@ export function archipelago(models) {
       if (hit) return fishes.indexOf(hit.object.parent);
     } else if (
       v &&
-      ["island", "lentera", "mutiara", "mekar", "karang", "awan"].includes(mode)
+      [
+        "island",
+        "lentera",
+        "mutiara",
+        "mekar",
+        "karya",
+        "karang",
+        "awan",
+      ].includes(mode)
     ) {
       const radius = Math.max(1, Math.hypot(v.x / 7.15, v.z / 5.34));
       go(v.x / radius, v.z / radius);
@@ -768,6 +783,7 @@ export function archipelago(models) {
       night.visible ||
       beach.visible ||
       grove.visible ||
+      district.land.visible ||
       atoll.visible ||
       clouds.visible
     ) {
@@ -812,11 +828,19 @@ export function archipelago(models) {
       fx = T.MathUtils.damp(fx, xp * 0.78, 7, dt);
       fz = T.MathUtils.damp(fz, zp * 0.7, 7, dt);
       x =
-        beach.visible || grove.visible || atoll.visible || clouds.visible
+        beach.visible ||
+        grove.visible ||
+        district.land.visible ||
+        atoll.visible ||
+        clouds.visible
           ? fx * 0.31
           : fx;
       z =
-        beach.visible || grove.visible || atoll.visible || clouds.visible
+        beach.visible ||
+        grove.visible ||
+        district.land.visible ||
+        atoll.visible ||
+        clouds.visible
           ? fz * 0.4
           : fz;
       if (night.visible) {
@@ -954,6 +978,12 @@ export function archipelago(models) {
       0.99 + 0.46 * Math.sin(age * 2),
       1.63,
     );
+    if (district.sea.visible) {
+      x = y = z = pitch = 0;
+      width = 7.4;
+      height = 9;
+      district.tick(t);
+    }
     const h = Math.max(height, (width * innerHeight) / innerWidth),
       w = (h * innerWidth) / innerHeight;
     Object.assign(camera, {
@@ -993,7 +1023,11 @@ export function archipelago(models) {
         if (!el) continue;
         anchor(
           el,
-          beach.visible || grove.visible || atoll.visible || clouds.visible
+          beach.visible ||
+            grove.visible ||
+            district.land.visible ||
+            atoll.visible ||
+            clouds.visible
             ? new T.Vector3(sx || 2.29, 0, sz + (sx ? 1.15 : 0.3))
             : night.visible
               ? sx === 0

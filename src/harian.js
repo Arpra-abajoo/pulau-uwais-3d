@@ -45,6 +45,13 @@ export function normalize(d) {
     Number.isInteger(d.record) && d.record >= 0 && d.record <= 100
       ? d.record
       : 0;
+  d.town = Array.from({ length: 3 }, (_, i) =>
+    [1, 2].includes(d.town?.[i]) ? d.town[i] : 0,
+  );
+  d.plans = [0, 1, 2].filter(
+    (i) => Array.isArray(d.plans) && d.plans.includes(i),
+  );
+  d.legend = d.legend === true;
   d.rare = [0, 1, 2].filter((n) => Array.isArray(d.rare) && d.rare.includes(n));
   d.reading = historyRows(d.reading);
   d.sky = ["kembar", "ketuk", "ujung"].filter(

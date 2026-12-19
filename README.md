@@ -1,4 +1,18 @@
-# Pulau Uwais 3D Adventure v2.7
+# Pulau Uwais 3D Adventure v2.8
+
+## Pulau Karya
+
+1. Dari beranda ketuk **🪸 Karang → Pulau Karya → Misi**. Bantu Bimo mendapatkan gambar kerja rumah melalui Rima, sekolah melalui Urutan dan menara melalui Arti. Lima soal benar menghasilkan 10 koin ditambah bonus 5 saat pertama selesai.
+2. Pilih lahan dengan panah. Bangun dinding lalu atap dengan biaya 5 koin per tahap. Bangunan menempati tiga lahan tetap dan tersimpan per profil.
+3. Ketuk **Duo → Ruang baru** di perangkat pertama. Minta orang tua membagikan QR atau tautan hanya kepada satu teman. Buka di browser lain dengan profil tersendiri. Kedua pemain memilih **Mulai mancing** dan menyelesaikan lima tangkapan dalam 24 jam. Masing-masing bisa main pada waktu berbeda. Skor akhir diperbarui di lobi setiap lima detik. Jika jaringan terputus, buka kembali Duo dan ketuk Segarkan. Ruang baru menggantikan pintasan ke ruang sebelumnya.
+4. Tiap ikan bernilai 10 poin dan jawaban pertama yang tepat memberi 10 poin tambahan. Empat jawaban pertama yang langsung tepat memunculkan ikan legendaris **Surya Emas** pada tangkapan kelima di Duo. Di turnamen solo, selesaikan tiga bangunan dahulu.
+5. Buka **🐠 3D**. Ketuk ikan untuk melihat nama dan memperbesar model, lalu ketuk air untuk kembali. Koleksi delapan ikan biasa dan langka tetap tersedia di album. Surya Emas ditampilkan terpisah.
+
+Duo memakai penyimpanan terenkripsi yang sudah digunakan game dengan kunci acak terpisah. Data berisi ID pemain acak, batas waktu dan skor. Masa 24 jam berlaku di aplikasi, tidak menghapus catatan otomatis di server. Siapa pun yang memegang tautan dapat mengakses ruang. Skor dihitung di perangkat untuk permainan keluarga. Hindari membagikan tautan secara publik.
+
+Jalankan `npm run test:karya` menggunakan Node 24+ dan Chrome. GAME_URL bawaan http://localhost:5193 memakai Worker lokal dengan SQLite dalam memori. Pada URL produksi tes menggunakan dua sesi browser tersendiri dan layanan online.
+
+## Riwayat v2.7
 
 ## Pulau Karang
 

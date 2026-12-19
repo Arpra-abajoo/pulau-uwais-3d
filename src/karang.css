@@ -100,3 +100,25 @@ main .newSea .reefGo {
     font-size: 34px;
   }
 }
+
+.duo .card27 [hidden] {
+  display: none !important;
+}
+.duo aside input {
+  width: 48%;
+  padding: 8px;
+}
+.rainbow .build28 .tools button {
+  font-size: clamp(15px, 2.5dvh, 22px);
+  padding: 6px 10px;
+}
+.rainbow.dive .welcome {
+  font-size: clamp(15px, 2.6dvh, 22px);
+}
+@media (max-height: 500px) {
+  .rainbow .build28 {
+    max-height: 36dvh;
+    overflow: auto;
+    padding: 3px;
+  }
+}

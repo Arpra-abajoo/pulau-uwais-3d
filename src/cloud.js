@@ -32,7 +32,7 @@ function status(message) {
     icon.title = message;
   }
 }
-async function request(secret, revision, token) {
+export async function request(secret, revision, token, match = false) {
   if (!/^[0-9a-f]{64}$/.test(secret)) throw Error();
   const bytes = Uint8Array.from(secret.match(/../g), (s) => parseInt(s, 16));
   const key = await crypto.subtle.importKey("raw", bytes, "AES-GCM", false, [
@@ -78,7 +78,9 @@ async function request(secret, revision, token) {
         key,
         bin.slice(12),
       );
-      remote.data = decode(new TextDecoder().decode(raw));
+      remote.data = (match ? JSON.parse : decode)(
+        new TextDecoder().decode(raw),
+      );
     }
     return remote;
   } finally {
