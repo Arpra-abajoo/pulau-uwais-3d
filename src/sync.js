@@ -85,6 +85,7 @@ export function decode(token) {
     house: d.house,
     record: d.record,
     town: d.town,
+    village: d.village,
     plans: d.plans,
     legend: d.legend,
     blooms: d.blooms,

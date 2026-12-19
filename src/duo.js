@@ -29,8 +29,8 @@ export function lobby(panel, play) {
           0,
           JSON.stringify({
             until: Date.now() + 86400000,
-            players: [id, null],
-            scores: [null, null],
+            players: [id, ...Array(create - 1).fill(null)],
+            scores: Array(create).fill(null),
           }),
           true,
         );
@@ -45,10 +45,10 @@ export function lobby(panel, play) {
         return status("Pertandingan sudah berakhir.");
       let i = d.players.indexOf(me?.id);
       if (i < 0) {
-        if (d.players[1]) return status("Ruang sudah penuh.");
+        if (!d.players.includes(null)) return status("Ruang sudah penuh.");
         me = { secret, id: random() };
-        i = 1;
-        d.players[1] = me.id;
+        i = d.players.indexOf(null);
+        d.players[i] = me.id;
         if ((await request(secret, rev, JSON.stringify(d), true)).conflict) {
           timer = setTimeout(() => room(), 500);
           return;
@@ -63,25 +63,31 @@ export function lobby(panel, play) {
           return;
         }
       }
-      const [a, b] = d.scores;
-      const end = a != null && b != null;
+      const labels = ["🐳 Biru", "🦀 Merah", "🐢 Hijau", "🐡 Kuning"];
+      const end = d.scores.every((v) => v !== null);
+      const winners = labels.filter(
+        (_, j) => d.scores[j] === Math.max(...d.scores),
+      );
       status(
-        "🐳 Biru " +
-          (a ?? "–") +
-          "  ·  🦀 Merah " +
-          (b ?? "–") +
+        d.players
+          .map((id, j) => labels[j] + " " + (id ? (d.scores[j] ?? "…") : "–"))
+          .join(" · ") +
           " — " +
           (end
-            ? a === b
+            ? winners.length === d.players.length
               ? "Seri!"
-              : a > b
-                ? "Biru menang!"
-                : "Merah menang!"
-            : d.players[1]
-              ? "Menunggu hasil"
-              : "Menunggu teman"),
+              : "Juara " + winners.join(" & ")
+            : d.players.includes(null)
+              ? "Menunggu teman"
+              : "Menunggu hasil"),
       );
-      get("strong").textContent = i ? "Kamu 🦀 Merah" : "Kamu 🐳 Biru";
+      get("strong").textContent =
+        "Kamu " +
+        labels[i] +
+        " · " +
+        d.players.filter(Boolean).length +
+        "/" +
+        d.players.length;
       const start = get(".play28");
       start.hidden = d.scores[i] != null;
       start.onclick = () =>
@@ -89,8 +95,8 @@ export function lobby(panel, play) {
           me.pending = points;
           vault.setItem(key, JSON.stringify(me));
         });
-      get("aside").hidden = !!i || !!d.players[1];
-      if (!i && !d.players[1]) {
+      get("aside").hidden = !!i || !d.players.includes(null);
+      if (!i && d.players.includes(null)) {
         const link = location.href.split("#")[0] + "#duo=" + secret;
         get("input").value = link;
         await QRCode.toCanvas(get("canvas"), link, { width: 150 });
@@ -111,11 +117,16 @@ export function lobby(panel, play) {
     }
   };
   panel.innerHTML =
-    '<h3>🏆 Piala Berdua</h3><strong></strong><p>Undang satu teman. Pancing 5 ikan dalam 24 jam.</p><aside hidden><canvas style="position:static;width:145px;height:145px;display:block;margin:auto"></canvas><input readonly aria-label="Tautan pertandingan"><button class="copy28">Salin</button></aside><button hidden class="play28 turq">Mulai mancing</button><button class="refresh28">Segarkan</button><button class="create28">Ruang baru</button>';
+    '<h3>🏆 Piala Desa</h3><strong></strong><p>Undang 1 atau 3 teman. Pancing 5 ikan dalam 24 jam.</p><aside hidden><canvas style="position:static;width:145px;height:145px;display:block;margin:auto"></canvas><input readonly aria-label="Tautan pertandingan"><button class="copy28">Salin</button></aside><button hidden class="play28 turq">Mulai mancing</button><button class="refresh28">Segarkan</button><button class="create28">2 pemain</button><button class="four29">4 pemain</button>';
   get(".create28").onclick = () => {
     if (invite)
       history.replaceState(null, "", location.pathname + location.search);
-    room(true);
+    room(2);
+  };
+  get(".four29").onclick = () => {
+    if (invite)
+      history.replaceState(null, "", location.pathname + location.search);
+    room(4);
   };
   get(".refresh28").onclick = () => room();
   if (invite || me) room();

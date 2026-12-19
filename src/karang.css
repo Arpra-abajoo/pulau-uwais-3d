@@ -122,3 +122,40 @@ main .newSea .reefGo {
     padding: 3px;
   }
 }
+
+.rainbow.karya .tools button {
+  min-width: 45px;
+  padding-inline: 7px;
+}
+.rainbow .build28 strong {
+  font-size: clamp(15px, 2.3dvh, 21px);
+}
+.rainbow .welcome:has(#sky29),
+.rainbow.karya .welcome {
+  font-size: clamp(15px, 2.6dvh, 23px);
+}
+.share29 input {
+  width: 50%;
+  padding: 10px;
+}
+.rainbow .card27 button:disabled {
+  opacity: 0.5;
+}
+@media (max-height: 530px) {
+  .rainbow.move29 .build28 {
+    max-height: 36dvh;
+    overflow: auto;
+  }
+  .rainbow.move29 .tools {
+    gap: 1px;
+  }
+}
+
+.rainbow.karya .build28 .tools {
+  gap: 4px;
+}
+.rainbow.karya .build28 .tools button {
+  padding-inline: 6px;
+  min-width: 44px;
+  font-size: clamp(15px, 2.1dvh, 20px);
+}

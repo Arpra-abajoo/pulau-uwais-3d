@@ -1,8 +1,16 @@
+import { farm } from "./farm.js";
+import { readVillage, defaultLots } from "./plots.js";
 import { group, orb, cube, shape } from "./village.js";
 import * as T from "three";
 import { catchNames } from "./mekar.js";
 import { rareNames } from "./tackle.js";
-export const names = [...catchNames, ...rareNames, "Surya Emas"],
+export const names = [
+    ...catchNames,
+    ...rareNames,
+    "Surya Emas",
+    "Bulan Biru",
+    "Bara Laut",
+  ],
   buildings = ["Rumah", "Sekolah", "Menara"],
   jobs = ["Rima", "Urutan", "Arti"];
 export function project(i, n, btn) {
@@ -81,16 +89,23 @@ export function scenery(scene) {
     cube(land, 0xffe3a7, i * 0.55, 0.025, 1, 0.48, 0.045, 0.55);
   for (let i = 0; i < 4; i++)
     cube(land, 0xffe3a7, 0, 0.025, 0.4 - i * 0.52, 0.52, 0.04, 0.42);
-  const lots = [
-    [-3, 1],
-    [3, 1],
-    [0, -2.5],
-  ].map(([x, z], i) => {
+  const ranch = farm(land);
+  const lots = defaultLots.map(([x, z], i) => {
     const g = group(land, x, 0, z),
       base = group(g),
       top = group(g, 0, 1.6, 0);
+    g.scale.setScalar(0.81);
     cube(g, 0xf4bf70, 0, 0.05, 0, 2.5, 0.1, 2.4);
-    cube(base, [0xffd063, 0xf68390, 0xb4a3ff][i], 0, 0.8, 0, 2, 1.5, 1.8);
+    cube(
+      base,
+      [0xffd063, 0xf68390, 0xb4a3ff, 0x55dac9, 0xffd399][i],
+      0,
+      0.8,
+      0,
+      2,
+      1.5,
+      1.8,
+    );
     cube(base, 0x784239, 0, 0.55, 0.92, 0.58, 1, 0.1);
     for (const a of [-0.68, 0.68])
       cube(base, 0x4ebfff, a, 1, 0.92, 0.4, 0.47, 0.1);
@@ -101,7 +116,7 @@ export function scenery(scene) {
     shape(
       top,
       roof,
-      [0xf05240, 0x386aba, 0x7c3ac9][i],
+      [0xf05240, 0x386aba, 0x7c3ac9, 0xff4264, 0x048b9b][i],
       0,
       i === 2 ? 1.9 : 0.5,
       0,
@@ -113,6 +128,18 @@ export function scenery(scene) {
       cube(top, 0x754529, 0, 1.2, 0, 0.08, 1, 0.08);
       cube(top, 0xff3936, 0.28, 1.58, 0, 0.55, 0.32, 0.06);
     }
+    if (i === 3)
+      for (let j = -2; j <= 2; j++)
+        cube(
+          top,
+          j % 2 ? 0xff4060 : 0xfff6c4,
+          j * 0.42,
+          -0.24,
+          1,
+          0.43,
+          0.21,
+          0.78,
+        );
     return [base, top];
   });
   cube(sea, 0x158dc1, 0, 0, -4, 100, 100, 0.2);
@@ -128,11 +155,17 @@ export function scenery(scene) {
       0.55 + Math.sin(j) * 0.43,
       0.28,
     );
+  const marker = group(land);
+  for (const side of [-1, 1]) {
+    cube(marker, 0x00fcff, side * 1.05, 0.12, 0, 0.1, 0.12, 2.15);
+    cube(marker, 0x00fcff, 0, 0.12, side * 1.05, 2.15, 0.12, 0.1);
+  }
+  orb(marker, 0xff4730, 0, 0.26, 1, 0.16);
   const school = names.map((_, i) => {
     const g = group(sea),
       c = [
         0xff7021, 0xffdb30, 0x16e7ae, 0xcb87fb, 0xff9021, 0x9259ef, 0xff5599,
-        0x76edff, 0xffcd00,
+        0x76edff, 0xffcd00, 0x2360ff, 0xff3730,
       ][i];
     orb(g, c, 0, 0, 0, 0.58, i === 3 ? 0.54 : 0.36, 0.31);
     orb(g, c, -0.56, 0, 0, 0.19, 0.33, 0.11);
@@ -149,7 +182,7 @@ export function scenery(scene) {
         0.22,
         0.04,
       );
-    if (i === 8)
+    if (i >= 8)
       for (const a of [-1, 0, 1])
         orb(g, 0xff8537, a * 0.16, 0.4, 0, 0.09, 0.19, 0.09);
     return g;
@@ -158,21 +191,51 @@ export function scenery(scene) {
   return {
     land,
     sea,
+    ranch,
+    mark(i) {
+      const g = lots[i][0].parent;
+      marker.position.copy(g.position);
+      marker.rotation.y = g.rotation.y;
+    },
     show(mode, d) {
-      land.visible = ["karya", "duo", "plans", ...jobs].includes(mode);
+      const view = mode === "visit29" ? readVillage() || d : d;
+      marker.visible = mode === "move29";
+      ranch.show(view, mode, lots);
+      lots.forEach(([base], i) => {
+        const [x, z, r] = view.village.lots[i];
+        base.parent.position.set(x, 0, z);
+        base.parent.rotation.y = (r * Math.PI) / 2;
+      });
+      land.visible = [
+        "karya",
+        "duo",
+        "plans",
+        "desa29",
+        "move29",
+        "visit29",
+        "ride29",
+        "share29",
+        "garden29",
+        "mine29",
+        ...jobs,
+      ].includes(mode);
       sea.visible = mode === "dive";
       selected = -1;
       lots.forEach((pair, i) =>
-        pair.forEach((g, j) => (g.visible = d.town[i] > j)),
+        pair.forEach(
+          (g, j) => (g.visible = [...view.town, ...view.village.extra][i] > j),
+        ),
       );
       school.forEach(
         (g, i) =>
           (g.visible =
-            i === 8
-              ? d.legend
-              : i >= 5
-                ? d.rare.includes(i - 5)
-                : d.catchBook.includes(i)),
+            i > 8
+              ? d.village.fish >= i - 8
+              : i === 8
+                ? d.legend
+                : i >= 5
+                  ? d.rare.includes(i - 5)
+                  : d.catchBook.includes(i)),
       );
     },
     pick(ray) {
@@ -188,8 +251,15 @@ export function scenery(scene) {
         const a = t * 0.8 + i * 1.7,
           b = i === selected;
         g.position.set(
-          b ? 0 : (Math.floor(i / 3) - 1) * 2.25 + Math.sin(a) * 0.72,
-          b ? 0 : 1.55 - (i % 3) * 1.55 + 0.15 * Math.cos(a * 3),
+          b
+            ? 0
+            : (i > 8 ? (i - 9.5) * 2.7 : (Math.floor(i / 3) - 1) * 2.25) +
+                Math.sin(a) * 0.72,
+          b
+            ? 0
+            : i > 8
+              ? -2.32
+              : 1.55 - (i % 3) * 1.55 + 0.15 * Math.cos(a * 3),
           b ? 2 : Math.cos(a),
         );
         g.rotation.y = b ? Math.sin(t) * 0.65 : Math.sin(a) * 0.18;

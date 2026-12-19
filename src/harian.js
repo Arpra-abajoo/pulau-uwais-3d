@@ -32,6 +32,7 @@ export function learn(d, mode) {
   if (mode === "fishing") q.fish = Math.min(3, q.fish + 1);
   if (d.pet) d.xp[d.pet] = Math.min(45, (d.xp[d.pet] || 0) + 1);
 }
+import { normalizeVillage } from "./plots.js";
 export function normalize(d) {
   d.tackle = Object.fromEntries(
     ["boat", "rod"].map((k) => [
@@ -52,6 +53,7 @@ export function normalize(d) {
     (i) => Array.isArray(d.plans) && d.plans.includes(i),
   );
   d.legend = d.legend === true;
+  normalizeVillage(d);
   d.rare = [0, 1, 2].filter((n) => Array.isArray(d.rare) && d.rare.includes(n));
   d.reading = historyRows(d.reading);
   d.sky = ["kembar", "ketuk", "ujung"].filter(

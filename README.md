@@ -1,4 +1,20 @@
-# Pulau Uwais 3D Adventure v2.8
+# Pulau Uwais 3D Adventure v2.9
+
+## Desa Impian Uwais
+
+Dari beranda pilih **🪸 Karang → Desa Impian**. Layar utama desa tetap menyediakan misi gambar kerja rumah, sekolah dan menara dari v2.8. Progres lama dipertahankan. Tekan **🌳 Desa** untuk fitur berikut.
+
+- **Tata desa** menampilkan lima lahan. Gunakan panah untuk memilih bangunan berbingkai biru, ketuk tanah kosong untuk memindahkan dan gunakan Putar untuk rotasi 90°. Posisi tersimpan otomatis. Bangunan tidak boleh bertumpuk, melewati batas pulau atau menutupi kebun. Setiap jenis bangunan tersedia satu kali.
+- **Cari bahan** mengajak anak membaca nama lima benda. Setiap jawaban benar menghasilkan dua kayu dan satu batu. Pilih kios atau kincir di Tata desa. Setiap tahap (dinding, lalu atap) membutuhkan dua kayu dan satu batu. Tiga bangunan awal tetap menggunakan gambar kerja dan koin.
+- **Kebun** memiliki satu petak pohon apel. Tanam, siram, beri pupuk dan panen untuk mendapatkan satu apel dan tiga koin. Ulangi sesuai keinginan.
+- **Traktor** bisa dikendarai dengan joystick atau mengetuk tanah. Desa berganti antara cerah, hujan dan malam tiap 30 detik selama permainan. Cuaca bersifat visual.
+- **Undang teman** membuat QR dan tautan berisi salinan susunan bangunan dan tahap tanaman. Penerima bisa menjelajah dengan joystick tanpa mengubah simpanan pemilik. Tautan tidak kedaluwarsa dan bisa diteruskan. Bagikan hanya kepada teman tepercaya. Kirim tautan baru setelah desa berubah. Nama, PIN, inventaris dan kunci cloud keluarga tidak disertakan.
+- **Piala Desa** menyediakan ruang dua atau empat pemain. Pilih kapasitas, kirim QR atau tautan kepada satu atau tiga teman dengan browser terpisah. Tiap pemain menyelesaikan lima tangkapan. Lobi memperbarui skor akhir setiap lima detik. Semua tempat harus terisi dan semua skor harus masuk dalam 24 jam untuk menentukan juara. Skor tertinggi yang sama menghasilkan juara bersama. Pertandingan ini asinkron, tanpa obrolan atau simulasi perahu bersama.
+- **Koleksi legendaris** bertambah secara berurutan dari Surya Emas ke Bulan Biru dan Bara Laut. Jawab empat soal turnamen langsung tepat untuk memunculkan satu ikan legendaris pada soal terakhir. Mode solo juga memerlukan rumah, sekolah dan menara selesai.
+
+Jalankan `npm run test:desa` untuk simulasi empat browser sentuh. Konfigurasi GAME_URL sama dengan test:karya. Pengujian lokal memakai database dalam memori. Pada URL GitHub Pages tes membuat ruang pertandingan privat di layanan cloud.
+
+## Riwayat v2.8
 
 ## Pulau Karya
 

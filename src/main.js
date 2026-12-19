@@ -465,8 +465,17 @@ setup(choose)
       !document.querySelector("#rest26")
     )
       expansion.enter("duo");
+    if (
+      location.hash.startsWith("#desa=") &&
+      !document.querySelector("#rest26")
+    )
+      expansion.enter("visit29");
     if (/^#(uwais|family)=/.test(location.hash)) openSync();
     window.addEventListener("hashchange", () => {
+      if (/^#(desa|duo)=/.test(location.hash)) {
+        location.reload();
+        return;
+      }
       if (
         /^#(uwais|family)=/.test(location.hash) &&
         document.querySelector(".linkGo")

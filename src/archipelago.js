@@ -565,7 +565,7 @@ export function archipelago(models) {
       const special = rare >= 0 && lane === i;
       fins[i].visible = special;
       const color = special
-        ? [0x7642ff, 0xff31aa, 0x00acc4, 0xffcc00][rare]
+        ? [0x7642ff, 0xff31aa, 0x00acc4, 0xffcc00, 0x2360ff, 0xff3730][rare]
         : [0xff6036, 0xffcd12, 0x13b79e, 0x998aff, 0xff9600][(i + n) % 5];
       for (const k of [0, 1, 4]) {
         const part = f.children[k];
@@ -643,6 +643,8 @@ export function archipelago(models) {
     moveX = moveZ = 0;
     island.visible = ["island", "shop", "destinations"].includes(mode);
     district.show(mode, data);
+    sun.color.setHex(0xffefd7);
+    sun.intensity = 2;
     const before = activeSites;
     night.visible = [
       "lentera",
@@ -693,7 +695,10 @@ export function archipelago(models) {
     boat.scale.setScalar(mode === "fishing" ? 0.74 : 1);
     coral.visible = mode === "fishing";
     hero.root.visible =
-      !district.sea.visible && mode !== "edit" && !race.visible;
+      !district.sea.visible &&
+      mode !== "move29" &&
+      mode !== "edit" &&
+      !race.visible;
     hat.visible = !!wear;
     egg.visible = mode === "nest" && !data.pet;
     for (const [id, o] of Object.entries(furniture)) {
@@ -742,6 +747,7 @@ export function archipelago(models) {
       new T.Plane(new T.Vector3(0, 1, 0), 0),
       new T.Vector3(),
     );
+    if (mode === "move29") return v;
     if (mode === "fishing") {
       const hit = ray.intersectObjects(fishes, true)[0];
       if (hit) return fishes.indexOf(hit.object.parent);
@@ -753,6 +759,9 @@ export function archipelago(models) {
         "mutiara",
         "mekar",
         "karya",
+        "ride29",
+        "visit29",
+        "garden29",
         "karang",
         "awan",
       ].includes(mode)
@@ -817,7 +826,9 @@ export function archipelago(models) {
       const radius = Math.max(1, Math.hypot(xp / 7.15, zp / 5.34));
       xp /= radius;
       zp /= radius;
-      for (const [sx, sz] of Object.values(activeSites)) {
+      for (const [sx, sz] of district.land.visible
+        ? []
+        : Object.values(activeSites)) {
         const gap = Math.hypot(xp - sx, zp - sz + 0.55);
         if (gap > 0.001 && gap < 1.15 && !dest) {
           xp = sx + ((xp - sx) / gap) * 1.15;
@@ -978,6 +989,24 @@ export function archipelago(models) {
       0.99 + 0.46 * Math.sin(age * 2),
       1.63,
     );
+    if (district.land.visible) {
+      district.ranch.frame(t, pos, hero.root.rotation.y, sun);
+      if (mode === "ride29") pos.y += 0.42;
+      if (mode === "garden29") {
+        pos.set(-1.54, 0.08, 2.46);
+        hero.root.rotation.y = 0.6;
+        x = 0;
+        z = 2.38;
+        y = 0.42;
+        width = 6.5;
+      }
+      if (mode === "move29") {
+        x = z = y = 0;
+        pitch = 1.45;
+        width = 11;
+        height = 15;
+      }
+    }
     if (district.sea.visible) {
       x = y = z = pitch = 0;
       width = 7.4;
@@ -1146,5 +1175,16 @@ export function archipelago(models) {
     ];
     moveItem(id);
   }
-  return { shoal, row, dragItem, show, frame, go, direction, pointAt, animate };
+  return {
+    mark: district.mark,
+    shoal,
+    row,
+    dragItem,
+    show,
+    frame,
+    go,
+    direction,
+    pointAt,
+    animate,
+  };
 }

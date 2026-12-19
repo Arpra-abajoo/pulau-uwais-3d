@@ -1,3 +1,4 @@
+import { desa } from "./desa.js";
 import { project, names, jobs, buildings } from "./karya.js";
 import { lobby } from "./duo.js";
 import { bays, quiz, aquarium } from "./karang.js";
@@ -92,10 +93,12 @@ export function pelangi({
     stage.leave();
     home();
   }
+  const dream = desa({ data, btn, main, save, chime, render });
   function enter(next = "sail", letter) {
     focusLetter = letter;
     world = stage.explore(archipelago, (e) => {
       const hit = world.pointAt(e);
+      if (mode === "move29") return dream.move(hit);
       if (mode === "dive") {
         main.querySelector(".welcome").textContent =
           names[hit] || "Ketuk ikan untuk melihat dekat";
@@ -123,50 +126,58 @@ export function pelangi({
   function shell(body) {
     main.className = "rainbow " + mode;
     const back =
-      mode === "karya"
-        ? "karang"
-        : mode === "dive"
-          ? "tank"
-          : mode === "duo" || mode === "plans" || jobs.includes(mode)
-            ? "karya"
-            : cup && submit
-              ? "duo"
-              : mode === "karang"
-                ? "home"
-                : mode in bays || mode === "club"
-                  ? "karang"
-                  : mode === "tank" || cup
-                    ? "club"
-                    : mode === "awan"
+      mode === "visit29"
+        ? "home"
+        : mode === "desa29"
+          ? "karya"
+          : mode.endsWith("29")
+            ? "desa29"
+            : mode === "karya"
+              ? "karang"
+              : mode === "dive"
+                ? "tank"
+                : mode === "duo" || mode === "plans" || jobs.includes(mode)
+                  ? "karya"
+                  : cup && submit
+                    ? "duo"
+                    : mode === "karang"
                       ? "home"
-                      : mode in docks
-                        ? "awan"
-                        : mode in beds ||
-                            mode === "album24" ||
-                            mode === "dock26" ||
-                            (mode === "fishing" && deep)
-                          ? "mekar"
-                          : mode === "mekar"
+                      : mode in bays || mode === "club"
+                        ? "karang"
+                        : mode === "tank" || cup
+                          ? "club"
+                          : mode === "awan"
                             ? "home"
-                            : mode in reefs ||
-                                mode === "harian" ||
-                                (mode === "fishing" && fromSea)
-                              ? "mutiara"
-                              : [
-                                    "mutiara",
-                                    "island",
-                                    "sail",
-                                    "lentera",
-                                  ].includes(mode)
-                                ? "home"
-                                : mode === "edit"
-                                  ? "room"
-                                  : mode === "album"
-                                    ? albumBack
-                                    : mode in ports ||
-                                        ["nightmap", "festival"].includes(mode)
-                                      ? "lentera"
-                                      : "island";
+                            : mode in docks
+                              ? "awan"
+                              : mode in beds ||
+                                  mode === "album24" ||
+                                  mode === "dock26" ||
+                                  (mode === "fishing" && deep)
+                                ? "mekar"
+                                : mode === "mekar"
+                                  ? "home"
+                                  : mode in reefs ||
+                                      mode === "harian" ||
+                                      (mode === "fishing" && fromSea)
+                                    ? "mutiara"
+                                    : [
+                                          "mutiara",
+                                          "island",
+                                          "sail",
+                                          "lentera",
+                                        ].includes(mode)
+                                      ? "home"
+                                      : mode === "edit"
+                                        ? "room"
+                                        : mode === "album"
+                                          ? albumBack
+                                          : mode in ports ||
+                                              ["nightmap", "festival"].includes(
+                                                mode,
+                                              )
+                                            ? "lentera"
+                                            : "island";
     main.innerHTML = `<header>${btn(back, back === "home" ? "🏠" : "←")}<b>🪙 ${data.coins}</b>${btn("repeat", "↻")}</header>${body}${persisted ? "" : '<small class="saveWarn">Simpanan hanya di tab ini</small>'}`;
     main
       .querySelector("header button")
@@ -194,12 +205,18 @@ export function pelangi({
     world.show(mode, data, progress.wear);
     const card = (body) =>
       shell('<article class="card27">' + body + "</article>");
+    if (mode.endsWith("29")) {
+      voice = "island";
+      say("");
+      dream.show(mode, card, shell, world, (f) => (stopStick = f));
+      return;
+    }
     if (mode === "karya") {
       speak("island");
       shell(
-        '<div class="welcome">🏗️ Karya · ' +
-          data.town.filter((x) => x === 2).length +
-          '/3</div><footer class="build28"><strong>' +
+        '<div class="welcome">🏡 Desa Impian · ' +
+          [...data.town, ...data.village.extra].filter((x) => x === 2).length +
+          '/5</div><footer class="build28"><strong>' +
           buildings[lot] +
           " · " +
           ["Lahan", "Dinding", "Selesai"][data.town[lot]] +
@@ -219,7 +236,8 @@ export function pelangi({
           btn("next28", "▶") +
           '</div><div class="tools">' +
           btn("plans", "📜 Misi") +
-          btn("duo", "🏆 Duo") +
+          btn("desa29", "🌳 Desa", "turq") +
+          btn("duo", "🏆") +
           btn("dive", "🐠 3D") +
           "</div></footer>",
       );
@@ -298,7 +316,7 @@ export function pelangi({
             )
             .join("") +
           '<div class="joystick"><i></i></div><div class="dock">' +
-          btn("karya", "🏗️ Pulau Karya") +
+          btn("karya", "🏡 Desa Impian") +
           btn("club", "🏆 Misi & Piala") +
           "</div>",
       );
@@ -330,7 +348,7 @@ export function pelangi({
                 ? "🥉 Perunggu"
                 : "Belum ikut") +
           "</b><br>" +
-          btn("duo", "🤝 Piala Berdua") +
+          btn("duo", "🤝 Piala Desa") +
           btn("cup27", "🎣 Ikut turnamen", "turq") +
           btn("tank", "🐠 Akuarium") +
           btn("room", "🏡 Rumah"),
@@ -340,7 +358,9 @@ export function pelangi({
       voice = "kail";
       return card(
         btn("dive", "🐠 Akuarium 3D", "turq") +
-          (data.legend ? "👑 Surya Emas" : "") +
+          (data.legend
+            ? "👑 " + names.slice(8, 9 + data.village.fish).join(" · ")
+            : "") +
           aquarium(data, btn),
       );
     }
@@ -867,7 +887,9 @@ export function pelangi({
       (submit || data.town.every((x) => x === 2)) &&
       round === 4 &&
       score === 80
-        ? 3
+        ? data.legend
+          ? 4 + Math.min(1, data.village.fish)
+          : 3
         : fishing && deep
           ? rareFish(data, round)
           : -1;
@@ -882,7 +904,7 @@ export function pelangi({
       delayedVoice = setTimeout(() => say(voice), fishing ? 6200 : 4200);
     else say(voice);
     const clue = fishing
-      ? (rare === 3
+      ? (rare >= 3
           ? "👑 Legendaris · "
           : rare >= 0
             ? "⭐ Ikan langka · "
@@ -926,7 +948,8 @@ export function pelangi({
     const reeled = !!line;
     line = null;
     if (rare >= 0) {
-      if (rare === 3) data.legend = true;
+      if (rare > 3) data.village.fish = Math.max(data.village.fish, rare - 3);
+      else if (rare === 3) data.legend = true;
       else if (!data.rare.includes(rare)) data.rare.push(rare);
       bonus += 5;
       data.coins += 5;
@@ -937,7 +960,7 @@ export function pelangi({
       main.querySelector(".reel").outerHTML =
         '<div class="welcome">🐟 ' +
         (rare >= 0
-          ? (rare === 3 ? "Surya Emas" : rareNames[rare]) + " +5 🪙"
+          ? (rare >= 3 ? names[rare + 5] : rareNames[rare]) + " +5 🪙"
           : catchNames[round]) +
         "!</div>";
     world.animate(reeled ? "reel" : "win", +b.dataset.lane);
@@ -985,6 +1008,14 @@ export function pelangi({
     data.slots = data.slots.map((v) => (v === key ? null : v));
   }
   function act(id, b) {
+    if (dream.act(id, b)) return;
+    if (id === "make29") {
+      lot = dream.lot();
+      return render("karya");
+    }
+    if (id === "home" && mode === "visit29")
+      history.replaceState(null, "", location.pathname + location.search);
+
     if (id === "prev28" || id === "next28") {
       lot = (lot + (id === "prev28" ? 2 : 1)) % 3;
       return render("karya");
