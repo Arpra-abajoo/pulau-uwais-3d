@@ -1,3 +1,4 @@
+import { bays, quiz, aquarium } from "./karang.js";
 import { rareFish, rareNames, upgrade, workshop } from "./tackle.js";
 import { attempt, resetTry } from "./report.js";
 import { docks, playSky } from "./awan.js";
@@ -65,6 +66,10 @@ export function pelangi({
       say(key);
     }
   }
+  let cup = false,
+    score = 0,
+    miss = false,
+    task;
   function save() {
     persisted = storeCollection(data);
   }
@@ -108,30 +113,37 @@ export function pelangi({
   function shell(body) {
     main.className = "rainbow " + mode;
     const back =
-      mode === "awan"
+      mode === "karang"
         ? "home"
-        : mode in docks
-          ? "awan"
-          : mode in beds ||
-              mode === "album24" ||
-              mode === "dock26" ||
-              (mode === "fishing" && deep)
-            ? "mekar"
-            : mode === "mekar"
+        : mode in bays || mode === "club"
+          ? "karang"
+          : mode === "tank" || cup
+            ? "club"
+            : mode === "awan"
               ? "home"
-              : mode in reefs ||
-                  mode === "harian" ||
-                  (mode === "fishing" && fromSea)
-                ? "mutiara"
-                : ["mutiara", "island", "sail", "lentera"].includes(mode)
-                  ? "home"
-                  : mode === "edit"
-                    ? "room"
-                    : mode === "album"
-                      ? albumBack
-                      : mode in ports || ["nightmap", "festival"].includes(mode)
-                        ? "lentera"
-                        : "island";
+              : mode in docks
+                ? "awan"
+                : mode in beds ||
+                    mode === "album24" ||
+                    mode === "dock26" ||
+                    (mode === "fishing" && deep)
+                  ? "mekar"
+                  : mode === "mekar"
+                    ? "home"
+                    : mode in reefs ||
+                        mode === "harian" ||
+                        (mode === "fishing" && fromSea)
+                      ? "mutiara"
+                      : ["mutiara", "island", "sail", "lentera"].includes(mode)
+                        ? "home"
+                        : mode === "edit"
+                          ? "room"
+                          : mode === "album"
+                            ? albumBack
+                            : mode in ports ||
+                                ["nightmap", "festival"].includes(mode)
+                              ? "lentera"
+                              : "island";
     main.innerHTML = `<header>${btn(back, back === "home" ? "🏠" : "←")}<b>🪙 ${data.coins}</b>${btn("repeat", "↻")}</header>${body}${persisted ? "" : '<small class="saveWarn">Simpanan hanya di tab ini</small>'}`;
     main
       .querySelector("header button")
@@ -145,14 +157,84 @@ export function pelangi({
   }
   function render(next, clip = next) {
     clear();
+    if (next !== "fishing") cup = false;
     resetTry();
     if (next === "album") albumBack = mode === "nest" ? "nest" : "lentera";
     if (next === "fishing" && mode !== "fishing")
       fromSea = ["mutiara", "harian"].includes(mode);
     if (next === "fishing" && mode !== "fishing")
-      deep = mode === "mekar" || mode === "album24" || mode === "dock26";
+      deep = cup || mode === "mekar" || mode === "album24" || mode === "dock26";
     mode = next;
     world.show(mode, data, progress.wear);
+    const card = (body) =>
+      shell('<article class="card27">' + body + "</article>");
+    if (mode === "karang") {
+      speak("island");
+      shell(
+        '<div class="welcome">🪸 Karang · ' +
+          data.reef.length +
+          "/3 🐚</div>" +
+          Object.entries(bays)
+            .map(
+              ([id, [, , icon, title]], i) =>
+                '<button data-pin="' +
+                id +
+                '" data-do="walk-' +
+                id +
+                '">' +
+                icon +
+                "<small>" +
+                (data.reef.includes(i) ? "✓ " : "") +
+                title +
+                "</small></button>",
+            )
+            .join("") +
+          '<div class="joystick"><i></i></div><div class="dock">' +
+          btn("club", "🏆 Misi & Piala") +
+          "</div>",
+      );
+      stopStick = joystick(main.querySelector(".joystick"), world.direction);
+      return;
+    }
+    if (mode === "club") {
+      say("");
+      voice = "kail";
+      return card(
+        "<h3>🏆 Piala Karang</h3><p>🐬 Lala · " +
+          (data.reef.length === 3
+            ? "Terumbu pulih! Terima kasih!"
+            : "Bantu aku! Selesaikan Jejak, Pasang dan Cerita untuk memulihkan terumbu.") +
+          "</p>" +
+          Object.keys(bays)
+            .map((id, i) =>
+              btn(id, (data.reef.includes(i) ? "✓ " : "") + bays[id][3]),
+            )
+            .join("") +
+          "<p>5 ikan · 10 poin per ikan<br>+10 jika langsung tepat</p><b>Rekor " +
+          data.record +
+          "/100 · " +
+          (data.record >= 90
+            ? "🥇 Emas"
+            : data.record >= 70
+              ? "🥈 Perak"
+              : data.record
+                ? "🥉 Perunggu"
+                : "Belum ikut") +
+          "</b><br>" +
+          btn("cup27", "🎣 Ikut turnamen", "turq") +
+          btn("tank", "🐠 Akuarium") +
+          btn("room", "🏡 Rumah"),
+      );
+    }
+    if (mode === "tank") {
+      voice = "kail";
+      return card(aquarium(data, btn));
+    }
+    if (mode in bays) {
+      task = quiz(mode, round, btn);
+      speak("kata26_" + [0, 1, 2, 6, 8][round]);
+      return card(task.html);
+    }
     if (mode === "awan") {
       speak(mode);
       const pins = Object.entries(docks)
@@ -622,7 +704,7 @@ export function pelangi({
     }
     if (mode === "room") {
       shell(`<div class="welcome">Rumah Uwi</div><footer><strong>${selected === null ? (data.owned.length ? "Pilih dekorasi" : "Cari dekorasi di toko") : selected === "remove" ? "Simpan barang yang mana?" : "Pilih tempat untuk " + goods[selected][1]}</strong>
- <div class="tools">${selected === null ? (data.owned.length ? btn("edit", "✥ Atur bebas", "turq") : "") + data.owned.map((id) => btn("decor-" + id, goods[id][0])).join("") + (data.slots.some(Boolean) ? btn("remove", "📦") : "") + btn("shop", "🛍️ Toko", "turq") : [0, 1, 2].map((i) => btn("slot-" + i, ["Kiri", "Tengah", "Kanan"][i])).join("") + btn("room", "×")}</div></footer>`);
+ <div class="tools">${selected === null ? btn("house27", "🏡 Lv. " + (data.house + 1) + " · " + ["Karpet 12 🪙", "Lampu 18 🪙", "Maksimal"][data.house]) + btn("tank", "🐠") + (data.owned.length ? btn("edit", "✥ Atur bebas", "turq") : "") + data.owned.map((id) => btn("decor-" + id, goods[id][0])).join("") + (data.slots.some(Boolean) ? btn("remove", "📦") : "") + btn("shop", "🛍️ Toko", "turq") : [0, 1, 2].map((i) => btn("slot-" + i, ["Kiri", "Tengah", "Kanan"][i])).join("") + btn("room", "×")}</div></footer>`);
       main
         .querySelector("[data-do=remove]")
         ?.setAttribute("aria-label", "Simpan dekorasi");
@@ -655,6 +737,7 @@ export function pelangi({
     ask();
   }
   function ask() {
+    miss = false;
     locked = false;
     world.animate("idle");
     line = null;
@@ -687,6 +770,7 @@ export function pelangi({
     clearTimeout(delayedVoice);
     attempt(data, mode === "fishing" ? 0 : 1, target, l === target);
     if (l !== target) {
+      miss = true;
       b.animate([{ scale: "1" }, { scale: ".85" }, { scale: "1" }], {
         duration: 350,
       });
@@ -708,6 +792,10 @@ export function pelangi({
   }
   function reward(b) {
     locked = true;
+    if (cup) {
+      score += miss ? 10 : 20;
+      if (round === 4) data.record = Math.max(data.record, score);
+    }
     const reeled = !!line;
     line = null;
     if (rare >= 0) {
@@ -735,6 +823,25 @@ export function pelangi({
     round++;
     delay = setTimeout(() => {
       if (round < 5) return ask();
+      if (cup)
+        return shell(
+          '<footer class="reward2"><strong>' +
+            (score >= 90
+              ? "🥇 Emas"
+              : score >= 70
+                ? "🥈 Perak"
+                : "🥉 Perunggu") +
+            " · " +
+            score +
+            "/100</strong><p>Rekor " +
+            data.record +
+            " · +" +
+            (10 + bonus) +
+            ' 🪙</p><div class="tools">' +
+            btn("club", "🏆 Piala") +
+            btn("tank", "🐠 Akuarium") +
+            "</div></footer>",
+        );
       const ready = !data.pet && data.stars >= 3;
       voice = ready ? "prize" : "won2";
       say(voice);
@@ -747,6 +854,60 @@ export function pelangi({
     data.slots = data.slots.map((v) => (v === key ? null : v));
   }
   function act(id, b) {
+    if (id === "cup27") {
+      cup = true;
+      round = score = 0;
+      return render("fishing");
+    }
+    if (id === "house27") {
+      const cost = [12, 18][data.house];
+      if (!cost) return;
+      if (data.coins < cost) {
+        b.textContent = "Kurang " + (cost - data.coins) + " koin";
+        return;
+      }
+      data.coins -= cost;
+      data.house++;
+      save();
+      chime([523, 659, 880]);
+      return render("room", "");
+    }
+    if (id.startsWith("reef-")) {
+      if (locked) return;
+      const ok = id.slice(5) === task.target;
+      attempt(data, [0, 1, 3][task.i], task.target, ok);
+      if (!ok) {
+        b.disabled = true;
+        main.querySelector("[role=status]").textContent = "Coba lagi, ya!";
+        return;
+      }
+      locked = true;
+      chime([523, 659, 784]);
+      b.classList.add("correct");
+      data.coins += 2;
+      data.stars++;
+      learn(data, "karang");
+      const fresh = ++round === 5 && !data.reef.includes(task.i);
+      if (fresh) {
+        data.reef.push(task.i);
+        data.coins += 5;
+      }
+      save();
+      delay = setTimeout(() => {
+        if (round < 5) return render(mode);
+        shell(
+          '<article class="card27"><h3>🐚 ' +
+            (data.reef.length === 3 ? "Terumbu pulih!" : "Misi berhasil!") +
+            "</h3><p>★★★★★ · +" +
+            (fresh ? 15 : 10) +
+            " 🪙</p>" +
+            btn("karang", "🪸 Pulau") +
+            btn("club", "🏆 Misi") +
+            "</article>",
+        );
+      }, 500);
+      return;
+    }
     if (id.startsWith("sky-")) return pick(id.slice(4), b);
     if (id.startsWith("grow-")) return pick(id.slice(5), b);
     if (id.startsWith("upgrade-")) {
@@ -830,6 +991,7 @@ export function pelangi({
     if (id.startsWith("walk-")) {
       const dest = id.slice(5),
         [x, z] =
+          bays[dest] ||
           docks[dest] ||
           beds[dest] ||
           reefs[dest] ||

@@ -1,6 +1,7 @@
 import { active, guard, limits } from "./profiles.js";
 import { today } from "./harian.js";
 import { coach } from "./coach.js";
+import "./karang.css";
 import voiceLines from "./voice26.json";
 import { pelangi } from "./pelangi.js";
 import { learn } from "./harian.js";
@@ -198,7 +199,7 @@ function home() {
   shortcut();
   main.insertAdjacentHTML(
     "beforeend",
-    '<button class="parents">📊 Orang tua</button><div class="newSea"><button class="skyGo">🎈 Awan</button><button class="bloomGo">🌷 Mekar</button><button class="seaGo">🦪 Mutiara</button><button class="todayGo" aria-label="Misi harian">🎁<span> Harian</span></button><button class="linkGo" aria-label="Sinkronisasi progres">☁️</button></div>',
+    '<button class="parents">📊 Orang tua</button><div class="newSea"><button class="reefGo" aria-label="Pulau Karang">🪸<span> Karang</span></button><button class="skyGo">🎈 Awan</button><button class="bloomGo">🌷 Mekar</button><button class="seaGo">🦪 Mutiara</button><button class="todayGo" aria-label="Misi harian">🎁<span> Harian</span></button><button class="linkGo" aria-label="Sinkronisasi progres">☁️</button></div>',
   );
   main.querySelector(".parents").textContent =
     "📊 " + active.name + " · Orang tua";
@@ -209,6 +210,10 @@ function home() {
         expansion.enter("kembar", letter);
       }),
     );
+  main.querySelector(".reefGo").onclick = () => {
+    unlock();
+    expansion.enter("karang");
+  };
   main.querySelector(".skyGo").onclick = () => {
     unlock();
     expansion.enter("awan");

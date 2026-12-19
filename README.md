@@ -1,4 +1,13 @@
-# Pulau Uwais 3D Adventure v2.6
+# Pulau Uwais 3D Adventure v2.7
+
+## Pulau Karang
+
+- Ketuk 🪸 di beranda. Jalan dengan joystick atau ketuk kerang untuk membantu Lala memulihkan terumbu. **Jejak** melatih huruf yang hilang, **Pasang** memasangkan suku kata dan **Cerita** melengkapi kalimat. Setiap misi berisi lima soal dengan hadiah 2 koin per jawaban benar dan bonus 5 koin saat pertama selesai.
+- Buka **Misi & Piala → Ikut turnamen**. Turnamen solo memakai perahu dan joran milik profil aktif. Pancing lima ikan huruf dan gulung joran. Setiap tangkapan bernilai 10 poin dan jawaban langsung tepat memberi tambahan 10. Medali emas mulai 90, perak mulai 70 dan perunggu untuk skor lainnya. Rekor terbaik tersimpan.
+- **Akuarium** menampilkan lima jenis ikan biasa dan tiga langka yang sudah ditangkap. Buka Dermaga Mekar untuk meningkatkan peralatan.
+- Di **Rumah**, beli karpet seharga 12 koin lalu lampu hias seharga 18 koin. Progres pulau, level rumah dan rekor ikut tersimpan per profil dan dalam sinkronisasi cloud yang sudah aktif.
+- Jalankan `npm run test:karang` dengan GAME_URL mengarah ke server yang diuji. Buat folder test-results dahulu jika belum ada.
+
 
 Game literasi untuk TK B dan SD kelas 1. Pilih **Petualangan** untuk mengikuti cerita atau **Mini Game** untuk membuka empat latihan dasar, Latihan pintar dan Baca nyaring.
 

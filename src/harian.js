@@ -39,6 +39,12 @@ export function normalize(d) {
       [1, 2].includes(d.tackle?.[k]) ? d.tackle[k] : 0,
     ]),
   );
+  d.reef = [0, 1, 2].filter((i) => Array.isArray(d.reef) && d.reef.includes(i));
+  d.house = [1, 2].includes(d.house) ? d.house : 0;
+  d.record =
+    Number.isInteger(d.record) && d.record >= 0 && d.record <= 100
+      ? d.record
+      : 0;
   d.rare = [0, 1, 2].filter((n) => Array.isArray(d.rare) && d.rare.includes(n));
   d.reading = historyRows(d.reading);
   d.sky = ["kembar", "ketuk", "ujung"].filter(
